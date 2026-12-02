@@ -1,0 +1,24 @@
+What's a DigitalOcean?
+From Wikipedia: https://en.wikipedia.org/wiki/DigitalOcean.
+In short Wikipedia is saying that DigitalOcean is an American multinational technology company and cloud service provider. It provides services. The company is headquartered in Broomfield, Colorado, US, with 15 globally distributed data centers.
+
+What is OpenTofu?
+From OpenTofu: https://opentofu.org/
+Here OpenTofu is saying that they are a reliable, flexible, community-driven infrastructure as code tool under the Linux Foundation's stewardship. In short they offer an infrastructure as code tool leaded by Linux Foundation. The fact that they are offering this drop-in replacement is huge because some teams can use it as a subtitute for an old operational position. ( as is described in detail here: https://nhimg.org/glossary/drop-in-replacement/ ).
+It's a substitute for Terraform, but, they preserve the existing workflows and configurations.
+
+What is Terraform?
+From HashiCorp: https://developer.hashicorp.com/terraform/intro
+Terraform is an infrastructure as code tool that lets you build, change, and version cloud and on-prem resources safely and efficiently. Also they are saying that Terraform is an infrastructure as code tool that lets you define both cloud and on-prem resources in human-readable configuration files that you can version, reuse, and share.
+
+What is Spacelift?
+From Spacelift: https://spacelift.io/
+Spacelift is a modern approach to infrastructure management. The Spacelift Orchestration Platform brings governed IaC and GitOps deployment together with Day 2 operations and an Infrastructure Assistant, so we can keep pace. Also the website is saying that this is a place to manage every part of the infrastructure pipline where provision and configuration happens in one workflow and in addition, a place, where to automate everything that happens after deployment.
+
+What is Doppler?
+From Medium: https://medium.com/@umavictor/intro-to-doppler-real-life-use-case-7ad9ec3cf989
+In this summary of this article written by Uma Victor I can understand that Doppler is used to cover the managing of the secrets of a company. They help in the DevOps workflow by moving the traditional .env file to doppler and setting a fallback for the secrets.
+
+What is a fallback?
+From Non-Human Identity: https://nhimg.org/glossary/fallback/
+From their point of view the fallback is the secondary route that keeps a service usable when the preferred route fails, is unavailable, or is deliberately taken out of service. It is common in infrastructure, authentication, and control-plane design because it preserves continuity without treating the backup path as the normal path. A well-designed fallback is usually narrower than the primary path. It may reduce functionality, require extra checks, or accept slower performance in exchange for resilience. That trade-off is the point: fallback exists to maintain service when the primary mechanism cannot be trusted or reached. It's a place where things can go wrong but they don't because of the fallback.
