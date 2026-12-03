@@ -22,3 +22,7 @@ In this summary of this article written by Uma Victor I can understand that Dopp
 What is a fallback?
 From Non-Human Identity: https://nhimg.org/glossary/fallback/
 From their point of view the fallback is the secondary route that keeps a service usable when the preferred route fails, is unavailable, or is deliberately taken out of service. It is common in infrastructure, authentication, and control-plane design because it preserves continuity without treating the backup path as the normal path. A well-designed fallback is usually narrower than the primary path. It may reduce functionality, require extra checks, or accept slower performance in exchange for resilience. That trade-off is the point: fallback exists to maintain service when the primary mechanism cannot be trusted or reached. It's a place where things can go wrong but they don't because of the fallback.
+
+What is Twingate?
+From Twingate: https://www.twingate.com/
+From their website I can understand that Twingate is a Identity-based access for users, servicesm and AI agents service. It deploys in minutes, scales to every resource, and finally lets you retire your VPN. Personally I like the work retire in a sentence like that.
