@@ -49,3 +49,90 @@ Ctrl-Z                  When in any configuration mode, ends the configuration m
 Ctr-Shift-6             All-purpose breacke sequence used to abort DNS lookups, tracerouts, pings, etc.
 
 Basic Device Configuration
+
+By default a Switch is "Switch"!
+Interesting question: How would you know that you are connected to the right device when accessing it remotely using SSH?
+Answer: The hostname provides confirmation that you are connected to the correct device.
+
+The default name should be changed to something more descriptive. By choosing names wisely, it is easier to remember, document, and identify network devices. Here are some important naming guidelines for hosts:
+
+    . Start with a letter
+    . Contain no spaces
+    . End with a letter or digit
+    . Use only letters, digits, and ashes
+    . Be less than 64 characters in length
+
+Example:
+    Switch> enable
+    Switch# configure terminal
+    Switch# hostname Sw-Floor-1
+    Sw-Floor-1(config)#
+
+Note: To return the switch to the default prompt, use the [no hostname] global config command.
+
+Always make sure the documentation is updated each time a device is added or modified. Identify devices in the documentation by their location, purpose, and address.
+
+Password Guidelines
+
+Cisco here is saying that the biggest security concern of organizations is the use of weak or easily guessed passwords.
+
+When choosing passwords, use strong passwords that are not easily guessed. There are some 
+key points to consider when choosing passwords:
+
+    - Use passwords that are more than eight characters in length.
+    - Use a combination of upper and lowercase leeters, numbers, special characters, and/or numeric sequences.
+    - Avoid using the same password for all devices.
+    - Do not use common words because they are easily guessed.
+
+Note: Other choices might be established! [See ides]
+
+Configure Passwords
+
+When you initially connect to a device, you are in user EXEC mode. This mode is secured using the console.
+
+    Sw-Floor-1# cofigure terminal
+    Sw-Floor-1(config)# line console 0
+    Sw-Floor-1(config-line)# password cisco
+    Sw-Floor-1(config-line)# login
+    Sw-Floor-1(config-line)# end
+    Sw-Floor-1#
+
+To have administrator access to all IOS commands icluding configuring a divec, you must gain privileged EXEC mode acces. Is is the most important access method because it provides complete access to the device.
+
+    Sw-Floor-1# configure terminal
+    Sw-Floor-1(config)# enable secret class
+    Sw-Floor-1(config)# exit
+    Sw-Floor-1#
+
+Virtual terminal (VTY) lines enable remote access using Telnet or SSH to the device. Many Cisco switches support up to 16 VTY lines that are numbered 0 to 15.
+
+To secure VTY lines, enter line VTY mode using the line vty 0 15 global config command.
+Next, specify the VTY password using the password password command. Lastly, enable VTY access using the login command.
+
+    Sw-Floor-1# configure terminal
+    Sw-Floor-1(confg)# line vty 0 15
+    Sw-Floor-1(config-line)# password cisco
+    Sw-Floor-1(config-line)# login
+    Sw-Floor-1(confg-line)# end
+    Sw-Floor-1#
+
+Ecrypt Passwords
+
+The startup-config and running-config files diplay most passwords in plaintext. This is a security threat because anyone can discover the passwords if they have access to these files.
+
+To encrypt all plaintext passwords, use the service password-encryption global config command as shown in the example.
+
+    Sw-Floor-1# configure terminal
+    Sw-Floor-1(config)# service password-ecryption
+    Sw-Floor-1(config)#
+
+The command applies weak encryption to all unencrypted passwords. This ecryption applies only to passwords in the configuration file, not to passwords as they are sent over the network. The purpose of this command is to keep unauthorized individuals from viewing passwords in the configuration file.
+
+Banner Messages
+
+Banner Messages are important expetially in a legal process in the event that someone is prosecuted for breaking into a device. Some legal systems do not allow prosecution, or even the monitoring of users, unless a notification is visible. 
+
+Banner Messages so are used as a proof of break in some cases. The importance of handling with causion the use of banner messages after break is crutial. Using a banner message can be a clear choice in a legal process but not always. The banner message is a plus, not the hole act of breaking.
+
+    Sw-Floor-1# configure terminal
+    Sw-Floor-1(config)# banner motd #Authorized Access Only#
