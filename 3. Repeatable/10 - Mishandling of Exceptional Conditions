@@ -19,3 +19,21 @@ Background and what I understood
 The Mishandling of Exceptional Conditions is the 10th most dangerous vulnerability in the world.
 The article of OWASP is saying that this vulnerability is related to poor code quality. 
 Expecially the error handling, logical errors, failing opens and other related scenarious.
+
+Description
+
+Mishandling exceptional conditions in software happens when programs fail to prevent, detect, and respond to unusual and unpredictable situations, which leads to crashes, unexpected behavior, and sometimes vulnerabilities. This can involve one or more of the following 3 failings; the application doesn’t prevent an unusual situation from happening, it doesn’t identify the situation as it is happening, and/or it responds poorly or not at all to the situation afterwards.
+
+Exceptional conditions can be caused by missing, poor, or incomplete input validation, or late, high level error handling instead at the functions where they occur, or unexpected environmental states such as memory, privilege, or network issues, inconsistent exception handling, or exceptions that are not handled at all, allowing the system to fall into an unknown and unpredictable state. Any time an application is unsure of its next instruction, an exceptional condition has been mishandled. Hard-to-find errors and exceptions can threaten the security of the whole application for a long time.
+
+Many different security vulnerabilities can happen when we mishandle exceptional conditions,
+
+such as logic bugs, overflows, race conditions, fraudulent transactions, or issues with memory, state, resource, timing, authentication, and authorization. These types of vulnerabilities can negatively affect the confidentiality, availability, and/or integrity of a system or it's data. Attackers manipulate an application's flawed error handling to strike this vulnerability.
+
+Description and what I understood
+
+Mishandling exceptional conditions in software happens when the program is not handled properly in terms of prevention, detection and respons to unusual and unpredictable situations. 
+This behaviours generally leads to crashes, unexpected behavior, and sometimes vunerabilities. The application then doesn't prevent unusual situations from happening, foesn't identify the situation as it is happening, and/or it responds poorly or not at all to the situation afterwards.
+
+Execptiona conditions can be caused by missing, poor, or incoplete input validation, or late, high level error hanling insted at the function where they occur all because of the unpredictable handling of them. These behaviors seem to be "ok" in the first place but after a while they lead to unpredicatbility. The main issue here is the fact that after a while, the behavior of avoiding understanding the errors and their leads can cause hard-to-find errors and exceptions. Said that this threads security of the whole application for a long time.
+
