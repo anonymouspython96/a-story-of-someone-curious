@@ -1,0 +1,51 @@
+The Command Structure
+
+Convention      Description
+boldface        Boldface text indicates commands and keywords that you enter literally as shown.
+Italics /       Italic text indicates arguments for which you supply values.
+[x]             Square brackets indicate an optional element ( keyword or argument)
+{x}             Braces indicate a required element (keyword or argument).
+[x {y | z}]     Braces and vertical lines within square brackets indicate a required choice within an optional element. Spaces are used to clearly delineate parts of the command.
+
+Command syntax check verifies that a valid command was entered by the user. When a command isentered, the command line interpreter evaluates the command from left to right.
+If the interpreter understands the command, the requested action is executed, and the CLI return to the appropriate prompt.
+However, if the interpreter cannot understand the command being entered, it will provide feedback describing what is worng with command.
+
+Hot Keys and Shortcuts
+
+The IOS CLI provides hot keys and shortcuts that make configuring, monitoring, and troubleshooting easier. Sometimes a shorter version of the commands is impossible because some of the commands can have a conflict due to commond start of the commands.
+
+Keystroke               Description
+Tab                     Completes a partial command name entry.
+Backspace               Eases the character to the left of the cursor.
+Ctrl+D                  Erases the character at the cursor.
+Ctrl+K                  Erases all characters from the cursor to the end of the commandline.
+Esc D                   Erases all characters from the cursor to the end of the word.
+Ctrl+U or Ctrl+X        Erases all characters from the cursor back to the beginning of the command line.
+Ctrl+W                  Erases the word to the left of the cursor.
+Ctrl+A                  Moves the cursor to the beginning of the line.
+Left Arrow or Ctrl+B    Moves the cursor one character to the left.
+Esc B                   Moves the cursor back one word to the left.
+Esc F                   Moves the cursor forward one word to the right.
+Right Arrow or Ctrl+F   Moves the cursor one character to the right.
+Ctrl+E                  Moves the cursor to the end of command line.
+Up Arrow or Ctrl+P      Recall the previous command in the history buffer, beginning with the most recent command.
+Down Arrow or Ctrl+N    Goes to the next line in the history buffer.
+Ctrl+R or Ctrl+I or     Redisplays the system prompt and command line after a console message is received. 
+Ctrl+L
+
+The following table describes the keystrokes that can be used when this prompt is displayed.
+
+Keystroke               Description
+Enter key               Displays the next line.
+Space Bar               Displays the next screen.
+Any other key *         Ends the display string, returning to previous prompt. * Except 2y", which answers "yes" to the -- More -- prompt, and acts like the Space bar
+
+This table lists commands used to exit out of an operation.
+
+Keystrok                Description
+Ctrl-C                  When in any configuration mode, ends the configuration mode and return to privileged EXEC mode. When in setup mode, aborts back to the command prompt.
+Ctrl-Z                  When in any configuration mode, ends the configuration mode and return to privileged EXEC mode.
+Ctr-Shift-6             All-purpose breacke sequence used to abort DNS lookups, tracerouts, pings, etc.
+
+Basic Device Configuration
