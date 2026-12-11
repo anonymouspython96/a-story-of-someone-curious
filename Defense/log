@@ -1,2 +1,19 @@
 A log is a chronological records of events. Every line tells us when it happened, where (on which machine), who wrote it (which program) and what happened.
 Detect, Investigate, Proof and Respect of the Rules.
+
+A SIEM is a software detector of logs. It filters the logs by type.
+
+NB (See: syslog and rsylog)
+
+By attacking a SIEM the infrastructure become very weak beacuse of the deletion of the logs is dangerous for the company. All this because the company cannot proof what happened.
+
+journald = SOC's diary
+
+Insiede /var/log there are the logs, the authentication files, syslogs, kernel logs (firewall also), installed programs and removed, web server calls, etc.
+
+The right hour counts, because sometimes the company has different offices around the world.
+
+An attacker cancels, modifies, shutdowns and drowns the logs when he gains priviledges.
+
+The logs can be protected by coping them, setting priviledges, integrity by hashing and conservation.
+
