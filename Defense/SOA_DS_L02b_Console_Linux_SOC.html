@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOC//ITS · Console Linux da zero · SOA Defensive Security L02b</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>:root{--o:#ff6a00;--bg:#080808;--s:#101010;--s2:#161616;--t:#e8e8e8;--m:#8a8a8a;--g:#00ff88;--r:#ff3b5c;--y:#ffd23f;--line:rgba(255,106,0,.22);
+--fm:'Share Tech Mono',monospace;--ft:'Barlow Condensed',sans-serif;--fb:'Barlow',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--t);font-family:var(--fb);font-size:16px;line-height:1.5;overflow:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.05) 2px,rgba(0,0,0,.05) 4px);z-index:50}
+.o{color:var(--o)}code,kbd{font-family:var(--fm)}
+code{background:#0d0d0d;color:var(--g);padding:0 .3em;border-radius:3px;font-size:.92em}
+kbd{background:#222;border:1px solid #555;border-bottom-width:2px;border-radius:3px;padding:0 .35em;font-size:.85em;color:#fff}
+.hidden{display:none!important}
+button{font-family:var(--fm);cursor:pointer;border:1px solid var(--o);background:transparent;color:var(--o);padding:.35em .8em;border-radius:4px;font-size:.9em;transition:.15s}
+button:hover{background:var(--o);color:#000;box-shadow:0 0 14px rgba(255,106,0,.5)}
+button.big{font-size:1.05em;padding:.5em 1.1em}
+input{font-family:var(--fm);background:#0d0d0d;border:1px solid #333;color:var(--g);padding:.45em .6em;border-radius:4px;font-size:1em;outline:none;min-width:0}
+input:focus{border-color:var(--o);box-shadow:0 0 10px rgba(255,106,0,.3)}
+.screen{position:fixed;inset:0}
+#matrix{position:fixed;inset:0;z-index:90;pointer-events:none;display:none}
+/* login */
+#login{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#1a0d00,#080808 70%)}
+.lbox{width:min(560px,92vw);display:flex;flex-direction:column;gap:.5rem;background:var(--s);border:1px solid var(--line);border-radius:8px;padding:1.6rem;box-shadow:0 0 40px rgba(255,106,0,.15)}
+.ascii{font-family:var(--fm);color:var(--o);font-size:clamp(.45rem,1.5vw,.8rem);line-height:1.15;text-shadow:0 0 10px rgba(255,106,0,.6)}
+.lbox h1{font-family:var(--ft);font-size:2.2rem;line-height:1}
+.lbox .sub{color:var(--m);font-family:var(--fm);font-size:.85rem;margin-bottom:.6rem}
+.lbox label{font-family:var(--fm);font-size:.8rem;color:var(--m);margin-top:.3rem}
+.lbox #lgo{margin-top:.8rem;font-size:1.1rem;padding:.6em}
+.small{font-size:.8rem;color:var(--m)}
+/* app */
+#app{display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:1rem;padding:.5rem 1rem;border-bottom:1px solid var(--line);background:var(--s);flex-wrap:wrap}
+.logo{font-family:var(--ft);font-weight:800;font-size:1.5rem;cursor:pointer;user-select:none;text-shadow:0 0 14px rgba(255,106,0,.4)}
+.prog{flex:1;display:flex;align-items:center;gap:.6rem;min-width:140px}
+.bar{flex:1;height:8px;background:#1d1d1d;border-radius:4px;overflow:hidden}
+#pbar{height:100%;width:0;background:linear-gradient(90deg,var(--o),var(--g));transition:width .5s}
+#ptxt,.eggs,.agent{font-family:var(--fm);font-size:.9rem}
+.agent{color:var(--g)}
+.tourbtn{border-radius:50%;width:2rem;height:2rem;padding:0}
+.body{flex:1;display:flex;min-height:0}
+nav{width:270px;border-right:1px solid var(--line);overflow-y:auto;background:#0b0b0b}
+nav ul{list-style:none;padding:.5rem}
+nav li{display:flex;gap:.5rem;align-items:center;padding:.45rem .6rem;border-radius:5px;cursor:pointer;font-size:.95rem;border:1px solid transparent}
+nav li:hover{background:var(--s2)}
+nav li.act{border-color:var(--o);background:rgba(255,106,0,.08)}
+nav li .nn{font-family:var(--fm);color:var(--o);width:1.4rem;text-align:center}
+nav li .ck{width:1.2rem;text-align:center;color:var(--m)}
+nav li.done .ck{color:var(--g)}
+main{flex:1;overflow-y:auto;padding:1.2rem clamp(.8rem,2.5vw,2rem) 4rem;scroll-behavior:smooth}
+.mission{display:none;max-width:980px;margin:0 auto;animation:fade .3s}
+.mission.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.mh{margin-bottom:.4rem}
+.mnum{font-family:var(--fm);color:var(--o);letter-spacing:.2em;font-size:.8rem}
+.mh h2{font-family:var(--ft);font-size:clamp(1.7rem,3.5vw,2.5rem);line-height:1.05}
+.meme{font-family:var(--fm);color:var(--g);border-left:3px solid var(--g);background:rgba(0,255,136,.05);padding:.45rem .8rem;margin:.5rem 0 1rem;font-size:.9rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.box{background:var(--s);border:1px solid var(--line);border-radius:7px;padding:.9rem 1rem;margin-bottom:.8rem}
+.box h3{font-family:var(--ft);font-size:1.2rem;color:var(--o);margin-bottom:.35rem;letter-spacing:.03em}
+.box.perche{border-color:rgba(0,255,136,.25)}.box.perche h3{color:var(--g)}
+.box.trap{border-color:rgba(255,59,92,.35)}.box.trap h3{color:var(--r)}
+.box.ans{border-color:var(--o);box-shadow:0 0 18px rgba(255,106,0,.15)}
+.step{display:flex;gap:.8rem;margin:.8rem 0}
+.sn{flex:0 0 2rem;height:2rem;border-radius:50%;background:var(--o);color:#000;font-family:var(--fm);font-weight:bold;display:flex;align-items:center;justify-content:center}
+.sb{flex:1;min-width:0}
+.sb h4{font-family:var(--ft);font-size:1.15rem;margin-bottom:.2rem}
+.cmd{display:flex;align-items:stretch;background:#0b0b0b;border:1px solid #2a2a2a;border-left:3px solid var(--g);border-radius:4px;margin:.35rem 0 .1rem;overflow:hidden}
+.cmd code{flex:1;background:none;padding:.5em .7em;font-size:.98rem;overflow-x:auto;white-space:pre}
+.cmd code::before{content:"$ ";color:var(--o)}
+.cmd .cp{border:none;border-left:1px solid #2a2a2a;border-radius:0;font-size:.8rem}
+.cmd .cp.ok{background:var(--g);color:#000}
+.cw{font-size:.92rem;color:#bdbdbd;margin:.1rem 0 .5rem .2rem}
+.out{font-family:var(--fm);font-size:.85rem;background:#050505;color:#9a9a9a;border:1px dashed #333;border-radius:4px;padding:.5em .7em;margin:.35rem 0;white-space:pre-wrap}
+.q{margin:.6rem 0}
+.q label{display:block;margin-bottom:.25rem}
+.qi{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.qi input{flex:1;min-width:160px}
+.q.ok input{border-color:var(--g);background:rgba(0,255,136,.06)}
+.q.ko input{border-color:var(--r);animation:shake .3s}
+.st{font-family:var(--fm);font-size:.9rem}
+.q.ok .st{color:var(--g)}.q.ko .st{color:var(--r)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.hintbtn{margin-top:.4rem;border-color:var(--y);color:var(--y)}
+.hintbtn:hover{background:var(--y)}
+.hint{display:none;margin-top:.5rem;padding:.6rem .8rem;border:1px dashed var(--y);border-radius:5px;color:#f3e7b3}
+.hint.show{display:block}
+.eggh{border:1px solid rgba(255,106,0,.25);border-radius:6px;padding:.6rem .8rem;margin:.6rem 0;background:rgba(255,255,255,.02)}
+.eggh h4{margin:0 0 .3rem;color:var(--o)}
+.navm{display:flex;justify-content:space-between;margin-top:1rem}
+ul.rl{padding-left:1.1rem}
+.egglist{display:flex;flex-wrap:wrap;gap:.5rem}
+.egg{font-family:var(--fm);padding:.35em .7em;border-radius:20px;border:1px solid #333;color:#555}
+.egg.f{border-color:var(--y);color:var(--y);box-shadow:0 0 10px rgba(255,210,63,.3)}
+table.rt{width:100%;border-collapse:collapse;font-size:.95rem}
+table.rt td,table.rt th{border:1px solid #2a2a2a;padding:.35em .6em;text-align:left}
+table.rt th{color:var(--o);font-family:var(--ft);font-size:1.05rem}
+.final{font-family:var(--fm);font-size:1.6rem;color:var(--g);text-shadow:0 0 12px rgba(0,255,136,.6);margin:.6rem 0}
+/* tour */
+#tour{position:fixed;inset:0;z-index:80}
+#spot{position:fixed;border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.78),0 0 0 3px var(--o),0 0 30px rgba(255,106,0,.7);transition:all .35s;pointer-events:none}
+#tip{position:fixed;width:min(380px,90vw);background:var(--s2);border:1px solid var(--o);border-radius:8px;padding:1rem;box-shadow:0 10px 40px #000;transition:all .35s}
+#tiptxt h4{font-family:var(--ft);font-size:1.3rem;color:var(--o);margin-bottom:.3rem}
+.tipnav{display:flex;gap:.4rem;align-items:center;margin-top:.8rem}
+#tstep{font-family:var(--fm);color:var(--m);font-size:.8rem;flex:1;text-align:center}
+/* toasts */
+#toasts{position:fixed;right:1rem;bottom:1rem;z-index:95;display:flex;flex-direction:column;gap:.5rem;align-items:flex-end}
+.toast{background:var(--s2);border:1px solid var(--o);border-left:4px solid var(--o);border-radius:6px;padding:.6rem .9rem;max-width:360px;box-shadow:0 6px 24px #000;animation:tin .3s;font-size:.95rem}
+.toast.g{border-color:var(--g)}.toast.r{border-color:var(--r)}.toast.y{border-color:var(--y)}
+.toast b{font-family:var(--ft);font-size:1.1rem;display:block}
+@keyframes tin{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+body.hack{--o:#00ff88;--line:rgba(0,255,136,.25)}
+body.quake{animation:quake .5s 3}
+@keyframes quake{0%,100%{transform:none}20%{transform:translate(-8px,4px) rotate(-1deg)}40%{transform:translate(8px,-4px) rotate(1deg)}60%{transform:translate(-6px,-2px)}80%{transform:translate(6px,2px)}}
+/* stretto: finestra affiancata al terminale */
+@media (max-width:900px){
+ .body{flex-direction:column}
+ nav{width:auto;border-right:none;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden}
+ nav ul{display:flex;gap:.3rem;padding:.4rem;white-space:nowrap}
+ nav li{font-size:0;padding:.35rem .5rem;gap:.25rem}
+ nav li .nn,nav li .ck{font-size:.9rem;width:auto}
+ .grid2{grid-template-columns:1fr}
+ header{gap:.5rem}.agent{display:none}
+}
+.xtra{font-family:var(--fm);font-size:.65rem;color:var(--y);border:1px solid var(--y);border-radius:3px;padding:0 .3em;margin-left:.3em}
+</style></head><body>
+<canvas id="matrix"></canvas>
+<div id="login" class="screen">
+ <div class="lbox">
+  <pre class="ascii">  ____   ___   ____   __  ___ _____ ____
+ / ___| / _ \ / ___| / / |_ _|_   _/ ___|
+ \___ \| | | | |    / /   | |  | | \___ \
+  ___) | |_| | |___/ /    | |  | |  ___) |
+ |____/ \___/ \____/_/   |___| |_| |____/</pre>
+  <h1>Console <span class="o">Linux da zero</span></h1>
+  <p class="sub">Primo turno al SOC dell'ITS · SOA Defensive Security · Lab L02b</p>
+  <label>Nome e cognome</label><input id="lname" placeholder="Mario Rossi" autocomplete="off">
+  <label>Numero di registro (1-30)</label><input id="lnum" placeholder="es. 7" inputmode="numeric" autocomplete="off">
+  <button id="lgo">INIZIA IL TURNO ▶</button>
+  <p class="small">Il numero deve essere lo stesso che darai allo script <code>lab_linux_soc.sh</code>. I progressi restano salvati in questo browser.</p>
+ </div>
+</div>
+
+<div id="app" class="screen hidden">
+ <header>
+  <div class="logo" id="logo" title="...">SOC<span class="o">//</span>ITS</div>
+  <div class="prog"><div class="bar"><div id="pbar"></div></div><span id="ptxt">0%</span></div>
+  <div class="eggs" id="eggsTop" title="Uova trovate">🥚 <span id="ecount">0</span>/9</div>
+  <button class="tourbtn" id="tourbtn" title="Tour della console">?</button>
+  <div class="agent" id="agent">agente</div>
+ </header>
+ <div class="body">
+  <nav id="sidebar"><ul>
+   <li data-t="tutorial"><span class="ck">★</span><span class="nn">T</span> Come funziona la console</li>
+   <li data-t="m0"><span class="ck">○</span><span class="nn">0</span> Avvia il lab</li>
+<li data-t="m1"><span class="ck">○</span><span class="nn">1</span> Dove sono?</li>
+<li data-t="m2"><span class="ck">○</span><span class="nn">2</span> Le cose nascoste</li>
+<li data-t="m3"><span class="ck">○</span><span class="nn">3</span> Contare le cose</li>
+<li data-t="m4"><span class="ck">○</span><span class="nn">4</span> Il trasloco</li>
+<li data-t="m5"><span class="ck">○</span><span class="nn">5</span> Leggere i log</li>
+<li data-t="m6"><span class="ck">○</span><span class="nn">6</span> L'ago nel pagliaio</li>
+<li data-t="m7"><span class="ck">○</span><span class="nn">7</span> Pipe e redirect</li>
+<li data-t="m8"><span class="ck">○</span><span class="nn">8</span> Permessi negati <span class="xtra">extra</span></li>
+<li data-t="m9"><span class="ck">○</span><span class="nn">9</span> Caccia ai processi <span class="xtra">extra</span></li>
+<li data-t="m10"><span class="ck">○</span><span class="nn">10</span> BOSS · Il brute force</li>
+<li data-t="m11"><span class="ck">○</span><span class="nn">11</span> Epilogo · I log veri</li>
+   <li data-t="uova"><span class="ck">🥚</span><span class="nn">+</span> Uova di Pasqua</li>
+   <li data-t="consegna"><span class="ck">📤</span><span class="nn">✓</span> Consegna</li>
+  </ul></nav>
+  <main id="main">
+   <section class="mission" id="tutorial">
+    <div class="mh"><span class="mnum">PRIMA DI TUTTO</span><h2>🎓 Come funziona la console</h2></div>
+    <p class="meme">Non è un videogioco. Però un po' sì.</p>
+    <div class="box"><h3>Cosa trovi qui</h3><p>Questa console ti guida in <b>12 missioni</b> (dalla 0 all'epilogo) per imparare il terminale Linux da zero, con gli occhi di un analista SOC. Ogni missione ti dice <b>cosa</b> fare, <b>perché</b> si fa nel mondo reale e <b>come</b> farlo, con i comandi pronti da copiare. Le risposte le trovi solo <b>nella tua VM</b>.</p><p style="margin-top:.5em"><b class="o">Percorso:</b> le missioni <b>0-7</b>, il <b>boss 10</b> e l'<b>epilogo 11</b> sono per tutti. Le missioni <b>8 e 9</b> (permessi e processi) sono <b>extra</b>: falle se ti avanza tempo, oppure a casa. Se sei bloccato più di 10 minuti su una missione, chiama il docente.</p>
+    <p style="margin-top:.6em"><button id="tour2" class="big">▶ Fai il tour guidato (1 minuto)</button></p></div>
+    <div class="box come"><h3>🧪 Prova i controlli qui</h3>
+     <div class="step"><div class="sn">1</div><div class="sb"><h4>Copia un comando</h4>
+      <div class="cmd"><code>echo "Ciao, sono nel terminale"</code><button class="cp">copia</button></div>
+      <p class="cw">Premi <b>copia</b>, poi nel terminale incolla con <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> (nel terminale <kbd>Ctrl</kbd>+<kbd>V</kbd> da solo non funziona!) e premi <kbd>Invio</kbd>.</p></div></div>
+     <div class="step"><div class="sn">2</div><div class="sb"><h4>Rispondi e verifica</h4>
+      <div class="q" data-k="demo"><label>Scrivi <b>pinguino</b> e premi Verifica (o Invio)</label><div class="qi"><input type="text" placeholder="pinguino" spellcheck="false"><button class="vf">Verifica</button><span class="st"></span></div></div>
+      <p class="cw">Verde = giusto. Rosso = riprova. Non ci sono penalità per i tentativi.</p></div></div>
+     <div class="step"><div class="sn">3</div><div class="sb"><h4>Le regole del SOC Lab</h4>
+      <ul class="rl"><li>Si lavora solo nella <b>tua</b> VM e solo dentro <code>~/lab/soc101</code>.</li>
+      <li>Prima di copiare un comando, <b>leggi cosa fa</b>: è il punto della lezione.</li>
+      <li>Bloccato? Prima l'<b>indizio</b>, poi il vicino, poi il docente.</li>
+      <li>Ci sono <b>uova di Pasqua</b> nascoste nei file del lab e in questa console. 🥚</li></ul></div></div>
+    </div>
+    <div class="navm"><span></span><button class="next">inizia: missione 0 →</button></div>
+   </section>
+   <section class="mission" id="m0" data-n="0">
+<div class="mh"><span class="mnum">MISSIONE 0</span><h2>🚀 Avvia il lab</h2></div>
+<p class="meme">"Ho installato Kali, quindi ora sono un hacker" — ogni studente, giorno 1. Calma: prima si impara a usare il terminale.</p>
+<div class="grid2">
+<div class="box cosa"><h3>🎯 COSA fai</h3><p>Preparare sulla tua VM lo scenario del lab: una cartella <code>~/lab/soc101</code> piena di file, log e sorprese, creata apposta per il <b>tuo numero di registro</b>.</p></div>
+<div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p>Ogni studente ha dati diversi: le tue risposte valgono solo per te. Copiare dal vicino non funziona, e nemmeno chiedere all'IA: le risposte stanno solo nella tua VM.</p></div>
+</div>
+<div class="box come"><h3>🛠️ COME si fa</h3><div class="step"><div class="sn">1</div><div class="sb"><h4>Metti le finestre affiancate</h4><p>A sinistra Firefox con questa console, a destra il <b>terminale</b> (icona nera in alto, oppure <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>). Trascina le finestre in modo da vederle tutte e due.</p></div></div><div class="step"><div class="sn">2</div><div class="sb"><h4>Scarica lo script dalla FAD</h4><p>Dentro la VM, dalla FAD scarica <code>lab_linux_soc.sh</code>. Firefox lo mette nella cartella <b>Scaricati</b> (o <b>Downloads</b>).</p></div></div><div class="step"><div class="sn">3</div><div class="sb"><h4>Entra nella cartella dei download</h4><div class="cmd"><code>cd ~/Scaricati</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>cd</b> = <i>change directory</i>, cambia cartella. <b>~</b> è la tua cartella personale. Se dice "no such file or directory", prova <code>cd ~/Downloads</code>.</p></div></div><div class="step"><div class="sn">4</div><div class="sb"><h4>Lancia lo script</h4><div class="cmd"><code>bash lab_linux_soc.sh</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>bash</b> esegue lo script. Ti chiede il <b>numero di registro</b> (lo stesso che hai messo nella console) e una conferma: rispondi <b>s</b>.</p><pre class="out">Lab pronto, agente 7.
+  Cartella : ~/lab/soc101</pre></div></div><div class="step"><div class="sn">5</div><div class="sb"><h4>Controlla che la console sappia il tuo numero</h4><p>In alto a destra della console c'è il tuo numero. Deve essere <b>lo stesso</b> che hai dato allo script, altrimenti le risposte non tornano mai.</p></div></div></div>
+<div class="box trap"><h3>⚠️ Trappola</h3><p><b>Non</b> lanciare lo script con <code>sudo</code>: il lab va fatto con il tuo utente. Rilanciare lo script <b>cancella</b> tutto il lavoro fatto (ti chiede conferma).</p></div>
+<div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="go"><label>Scrivi <b>pronto</b> quando lo script ha detto "Lab pronto"</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="pronto"><button class="vf">Verifica</button><span class="st"></span></div></div>
+<button class="hintbtn">💡 Indizio</button><div class="hint">Se il terminale dice <code>bash: lab_linux_soc.sh: No such file or directory</code> non sei nella cartella giusta: scrivi <code>ls</code> e controlla che il file ci sia.</div></div>
+<div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div>
+</section>
+<section class="mission" id="m1" data-n="1">
+<div class="mh"><span class="mnum">MISSIONE 1</span><h2>🧭 Dove sono?</h2></div>
+<p class="meme">Il primo comando di ogni hacker su una macchina nuova non è un exploit. È <code>whoami</code>.</p>
+<div class="grid2">
+<div class="box cosa"><h3>🎯 COSA fai</h3><p>Imparare a orientarti nel terminale: chi sei, su che macchina, in quale cartella, cosa c'è intorno. Poi entrare nel lab e leggere il primo file.</p></div>
+<div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p>Quando entri in un sistema (da difensore o da attaccante) la prima cosa è capire <b>dove sei e con quali permessi</b>. Nei penetration test questa fase si chiama <i>situational awareness</i>.</p></div>
+</div>
+<div class="box come"><h3>🛠️ COME si fa</h3><div class="step"><div class="sn">1</div><div class="sb"><h4>Chi sono? Dove sono?</h4><div class="cmd"><code>whoami</code><button class="cp" title="copia">copia</button></div><p class="cw">il tuo nome utente</p><div class="cmd"><code>hostname</code><button class="cp" title="copia">copia</button></div><p class="cw">il nome della macchina (soa-cognome)</p><div class="cmd"><code>pwd</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>p</b>rint <b>w</b>orking <b>d</b>irectory: la cartella in cui ti trovi adesso</p></div></div><div class="step"><div class="sn">2</div><div class="sb"><h4>Entra nel lab</h4><div class="cmd"><code>cd ~/lab/soc101</code><button class="cp" title="copia">copia</button></div><p class="cw">vai nella cartella del lab. Trucco: scrivi <code>cd ~/lab/li</code> e premi <kbd>Tab</kbd>: il terminale completa da solo.</p><div class="cmd"><code>ls</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>l</b>i<b>s</b>t: elenca file e cartelle</p></div></div><div class="step"><div class="sn">3</div><div class="sb"><h4>Leggi il benvenuto</h4><div class="cmd"><code>cat LEGGIMI.txt</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>cat</b> stampa il contenuto di un file. Cerca la riga "Codice agente".</p></div></div><div class="step"><div class="sn">4</div><div class="sb"><h4>Se ti perdi</h4><div class="cmd"><code>cd ~</code><button class="cp" title="copia">copia</button></div><p class="cw">torni sempre a casa</p><div class="cmd"><code>ls --help</code><button class="cp" title="copia">copia</button></div><p class="cw">quasi ogni comando ha un aiuto con --help</p><div class="cmd"><code>man ls</code><button class="cp" title="copia">copia</button></div><p class="cw">il manuale completo. Si esce con <kbd>q</kbd>.</p></div></div></div>
+<div class="box trap"><h3>⚠️ Trappola</h3><p>Linux distingue maiuscole e minuscole: <code>LEGGIMI.txt</code> e <code>leggimi.txt</code> sono due file diversi.</p></div>
+<div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="R1"><label>R1 · Il tuo <b>codice agente</b></label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="es. a1b2c3"><button class="vf">Verifica</button><span class="st"></span></div></div>
+<button class="hintbtn">💡 Indizio</button><div class="hint">Il codice agente sono 6 caratteri tra 0-9 e a-f, nella riga "Codice agente" di LEGGIMI.txt. Il file è lungo: per leggerlo tutto prova anche <code>less LEGGIMI.txt</code> (si esce con q)... e scorri fino in fondo. 🥚</div></div>
+<div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div>
+</section>
+<section class="mission" id="m2" data-n="2">
+<div class="mh"><span class="mnum">MISSIONE 2</span><h2>🕵️ Le cose nascoste</h2></div>
+<p class="meme">"Non c'è niente nel cassetto" — disse il file nascosto.</p>
+<div class="grid2">
+<div class="box cosa"><h3>🎯 COSA fai</h3><p>Trovare i file nascosti nel cassetto del capo e muoverti tra le cartelle con <code>cd</code>.</p></div>
+<div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p>In Linux i file che iniziano con il punto (<code>.qualcosa</code>) non compaiono con un semplice <code>ls</code>. Configurazioni, chiavi SSH, cronologia dei comandi: le cose interessanti sono spesso lì. Gli attaccanti lo sanno. Anche i malware ci si nascondono.</p></div>
+</div>
+<div class="box come"><h3>🛠️ COME si fa</h3><div class="step"><div class="sn">1</div><div class="sb"><h4>Vai nel cassetto</h4><div class="cmd"><code>cd ~/lab/soc101/ufficio/cassetto</code><button class="cp" title="copia">copia</button></div><p class="cw">puoi anche andarci a tappe: cd ufficio, poi cd cassetto</p><div class="cmd"><code>ls</code><button class="cp" title="copia">copia</button></div><p class="cw">sembra vuoto... quasi</p></div></div><div class="step"><div class="sn">2</div><div class="sb"><h4>Mostra anche i nascosti</h4><div class="cmd"><code>ls -a</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>-a</b> = <i>all</i>: mostra anche i file che iniziano con il punto</p><div class="cmd"><code>ls -la</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>-l</b> = formato lungo: permessi, proprietario, dimensione, data</p></div></div><div class="step"><div class="sn">3</div><div class="sb"><h4>Leggi la password del capo</h4><div class="cmd"><code>cat .password_del_capo.txt</code><button class="cp" title="copia">copia</button></div><p class="cw">usa <kbd>Tab</kbd> dopo aver scritto cat .pa</p></div></div><div class="step"><div class="sn">4</div><div class="sb"><h4>Muoversi tra le cartelle</h4><div class="cmd"><code>cd ..</code><button class="cp" title="copia">copia</button></div><p class="cw">sali di un livello (dal cassetto a ufficio)</p><div class="cmd"><code>ls -la scrivania</code><button class="cp" title="copia">copia</button></div><p class="cw">puoi guardare dentro una cartella senza entrarci</p></div></div><div class="step"><div class="sn">5</div><div class="sb"><h4>Bonus: un nome con gli spazi</h4><p>In <code>ufficio</code> c'è un file chiamato <code>non aprirmi.txt</code>. Prova <code>cat non aprirmi.txt</code>: errore! Lo spazio separa le parole. Soluzione:</p><div class="cmd"><code>cat &quot;non aprirmi.txt&quot;</code><button class="cp" title="copia">copia</button></div><p class="cw">le virgolette tengono insieme il nome. Funziona anche cat non\ aprirmi.txt</p></div></div></div>
+<div class="box trap"><h3>⚠️ Trappola</h3><p><code>cd ..</code> ha lo spazio dopo cd. <code>cd..</code> attaccato non funziona.</p></div>
+<div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="R2"><label>R2 · La <b>password del capo</b></label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="una parola"><button class="vf">Verifica</button><span class="st"></span></div></div>
+<button class="hintbtn">💡 Indizio</button><div class="hint">La risposta è una parola sola, tutto minuscolo, scritta dentro <code>.password_del_capo.txt</code>. Già che sei sulla scrivania: chi legge la <i>history</i> del capo trova tesori. 🥚</div></div>
+<div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div>
+</section>
+<section class="mission" id="m3" data-n="3">
+<div class="mh"><span class="mnum">MISSIONE 3</span><h2>🔢 Contare le cose</h2></div>
+<p class="meme">Il capo: "quanti report ci sono?" Tu, prima: li conti a dito. Tu, dopo questa missione: <code>| wc -l</code>.</p>
+<div class="grid2">
+<div class="box cosa"><h3>🎯 COSA fai</h3><p>Contare file e righe con <code>wc</code> e il primo <b>pipe</b> (<code>|</code>).</p></div>
+<div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p>Un log di firewall vero ha milioni di righe. Nessuno le legge a mano: si contano, si filtrano, si riassumono. Il pipe è lo strumento più potente del terminale: collega l'uscita di un comando all'ingresso del successivo.</p></div>
+</div>
+<div class="box come"><h3>🛠️ COME si fa</h3><div class="step"><div class="sn">1</div><div class="sb"><h4>Quanti report?</h4><div class="cmd"><code>cd ~/lab/soc101/ufficio/archivio</code><button class="cp" title="copia">copia</button></div><div class="cmd"><code>ls</code><button class="cp" title="copia">copia</button></div><p class="cw">li vedi tutti, ma contarli a occhio è da principianti</p><div class="cmd"><code>ls | wc -l</code><button class="cp" title="copia">copia</button></div><p class="cw">il <b>|</b> (pipe, <kbd>Shift</kbd>+<kbd>\</kbd> sulla tastiera italiana) passa l'elenco a <b>wc -l</b>, che conta le righe</p></div></div><div class="step"><div class="sn">2</div><div class="sb"><h4>Quanto è lungo il log del firewall?</h4><div class="cmd"><code>wc -l ~/lab/soc101/server/log/firewall.log</code><button class="cp" title="copia">copia</button></div><p class="cw">conta le righe di un file. Ogni riga è un pacchetto che il firewall ha registrato.</p><div class="cmd"><code>wc ~/lab/soc101/server/log/firewall.log</code><button class="cp" title="copia">copia</button></div><p class="cw">senza -l: righe, parole e caratteri</p></div></div></div>
+<div class="box trap"><h3>⚠️ Trappola</h3><p><code>wc -l file</code> stampa anche il nome del file dopo il numero: la risposta è solo il numero.</p></div>
+<div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="R3"><label>R3 · Quanti <b>report</b> ci sono in archivio?</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="numero"><button class="vf">Verifica</button><span class="st"></span></div></div><div class="q" data-k="R4"><label>R4 · Quante <b>righe</b> ha firewall.log?</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="numero"><button class="vf">Verifica</button><span class="st"></span></div></div>
+<button class="hintbtn">💡 Indizio</button><div class="hint">Per R3 serve il numero di file in <code>ufficio/archivio</code>. Per R4 il primo numero stampato da <code>wc -l</code> sul firewall.log.</div></div>
+<div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div>
+</section>
+<section class="mission" id="m4" data-n="4">
+<div class="mh"><span class="mnum">MISSIONE 4</span><h2>📦 Il trasloco</h2></div>
+<p class="meme"><code>rm -rf /</code> non è un comando: è una scelta di vita. Una scelta sbagliata.</p>
+<div class="grid2">
+<div class="box cosa"><h3>🎯 COSA fai</h3><p>Creare cartelle e file, copiare, spostare e cancellare. Poi far verificare il lavoro a <code>controlla.sh</code>.</p></div>
+<div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p>Organizzare le prove di un incidente (mettere un file sospetto in quarantena, salvare una copia, ripulire) è lavoro quotidiano per chi fa sicurezza. E <code>rm</code> in Linux <b>non ha cestino</b>: cancellato è cancellato.</p></div>
+</div>
+<div class="box come"><h3>🛠️ COME si fa</h3><div class="step"><div class="sn">1</div><div class="sb"><h4>Crea la cartella e un file</h4><div class="cmd"><code>cd ~/lab/soc101</code><button class="cp" title="copia">copia</button></div><div class="cmd"><code>mkdir missione4</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>m</b>a<b>k</b>e <b>dir</b>ectory: crea una cartella</p><div class="cmd"><code>echo &quot;Oggi sono hackerman&quot; &gt; missione4/appunti.txt</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>echo</b> stampa un testo, <b>&gt;</b> lo scrive in un file (lo crea se non esiste)</p></div></div><div class="step"><div class="sn">2</div><div class="sb"><h4>Copia (cp): l'originale resta</h4><div class="cmd"><code>cp ufficio/scrivania/promemoria.txt missione4/</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>cp</b> origine destinazione. Il file resta anche sulla scrivania.</p></div></div><div class="step"><div class="sn">3</div><div class="sb"><h4>Sposta (mv): l'originale sparisce</h4><div class="cmd"><code>mkdir quarantena</code><button class="cp" title="copia">copia</button></div><div class="cmd"><code>mv cestino/virus_finto.exe quarantena/</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>mv</b> sposta. Serve anche a rinominare: mv vecchio.txt nuovo.txt</p></div></div><div class="step"><div class="sn">4</div><div class="sb"><h4>Cancella (rm) con attenzione</h4><div class="cmd"><code>ls cestino</code><button class="cp" title="copia">copia</button></div><p class="cw">PRIMA si guarda cosa c'è</p><div class="cmd"><code>rm cestino/*.tmp</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>*</b> è un jolly: "tutti i file che finiscono in .tmp". Il file NON_CANCELLARMI.txt deve restare!</p></div></div><div class="step"><div class="sn">5</div><div class="sb"><h4>Fai controllare</h4><div class="cmd"><code>bash ~/lab/soc101/controlla.sh</code><button class="cp" title="copia">copia</button></div><p class="cw">controlla le missioni 4, 7, 8 e 9. Se la missione 4 è giusta stampa <b>CODICE K4</b>: copialo qui sotto.</p><pre class="out">== MISSIONE 4 · creare, copiare, spostare, cancellare ==
+  ✔ esiste la cartella missione4
+  ...
+  CODICE K4: 1a2b3c  → scrivilo nella console</pre></div></div></div>
+<div class="box trap"><h3>⚠️ Trappola</h3><p>Mai <code>rm *</code> senza aver guardato prima con <code>ls</code>. Se cancelli NON_CANCELLARMI.txt l'unico rimedio è rilanciare il lab (e rifare le missioni).</p></div>
+<div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="K4"><label>K4 · Il codice stampato da <b>controlla.sh</b></label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="6 caratteri"><button class="vf">Verifica</button><span class="st"></span></div></div>
+<button class="hintbtn">💡 Indizio</button><div class="hint">Se controlla.sh dice che un file manca, leggi la riga con ↳ sotto: ti dice cosa fare. Spesso il problema è che eri in un'altra cartella: <code>pwd</code>!</div></div>
+<div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div>
+</section>
+<section class="mission" id="m5" data-n="5">
+<div class="mh"><span class="mnum">MISSIONE 5</span><h2>📜 Leggere i log</h2></div>
+<p class="meme">less is more. No, sul serio: <code>less</code> è meglio di <code>more</code>. È un comando.</p>
+<div class="grid2">
+<div class="box cosa"><h3>🎯 COSA fai</h3><p>Leggere un log di accessi SSH: l'inizio, la fine, scorrere avanti e indietro.</p></div>
+<div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p><code>auth.log</code> è uno dei primi file che un analista SOC apre: registra chi entra (e chi ci prova) via SSH e chi usa <code>sudo</code>. Le righe <i>Failed password</i> sono tentativi falliti, le <i>Accepted password</i> accessi riusciti. Oggi impari a leggerlo; nel boss finale lo userai per ricostruire un attacco.</p></div>
+</div>
+<div class="box come"><h3>🛠️ COME si fa</h3><div class="step"><div class="sn">1</div><div class="sb"><h4>L'inizio e la fine</h4><div class="cmd"><code>cd ~/lab/soc101/server/log</code><button class="cp" title="copia">copia</button></div><div class="cmd"><code>head auth.log</code><button class="cp" title="copia">copia</button></div><p class="cw">le prime 10 righe</p><div class="cmd"><code>tail -n 3 auth.log</code><button class="cp" title="copia">copia</button></div><p class="cw">le ultime 3 righe (con -n scegli quante)</p></div></div><div class="step"><div class="sn">2</div><div class="sb"><h4>Scorrere tutto il file</h4><div class="cmd"><code>less auth.log</code><button class="cp" title="copia">copia</button></div><p class="cw">frecce o spazio per scorrere, <b>/parola</b> per cercare, <kbd>q</kbd> per uscire</p></div></div><div class="step"><div class="sn">3</div><div class="sb"><h4>Leggi una riga di log</h4><pre class="out">Dec 10 23:59:59 soc-its sshd[4242]: Accepted password for NOME from 10.10.0.7 port 51515 ssh2</pre><p>data e ora · macchina · servizio[PID] · <b>Accepted password for</b> utente · <b>from</b> IP di provenienza</p></div></div></div>
+<div class="box trap"><h3>⚠️ Trappola</h3><p>Se il terminale sembra "bloccato" dopo <code>less</code> o <code>man</code>: premi <kbd>q</kbd>. Non è rotto, aspetta che tu esca.</p></div>
+<div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="R5"><label>R5 · Chi è l'<b>ultimo utente</b> entrato (ultima riga di auth.log)?</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="nome utente"><button class="vf">Verifica</button><span class="st"></span></div></div>
+<button class="hintbtn">💡 Indizio</button><div class="hint">Ti serve il nome utente nell'ultima riga di auth.log, subito dopo "Accepted password for".</div></div>
+<div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div>
+</section>
+<section class="mission" id="m6" data-n="6">
+<div class="mh"><span class="mnum">MISSIONE 6</span><h2>🔍 L'ago nel pagliaio</h2></div>
+<p class="meme">grep: perché <kbd>Ctrl</kbd>+<kbd>F</kbd> su 300 file di configurazione non è un piano.</p>
+<div class="grid2">
+<div class="box cosa"><h3>🎯 COSA fai</h3><p>Cercare <b>dentro</b> i file con <code>grep</code> e cercare <b>i file</b> con <code>find</code>.</p></div>
+<div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p>Password scritte in chiaro nei file di configurazione sono uno dei regali più comuni che gli amministratori fanno agli attaccanti. I difensori le cercano per toglierle, gli attaccanti per usarle. Stesso comando.</p></div>
+</div>
+<div class="box come"><h3>🛠️ COME si fa</h3><div class="step"><div class="sn">1</div><div class="sb"><h4>Cerca una parola in tutti i file</h4><div class="cmd"><code>cd ~/lab/soc101/server</code><button class="cp" title="copia">copia</button></div><div class="cmd"><code>grep -r -i &quot;password&quot; etc</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>-r</b> ricorsivo (anche nelle sottocartelle), <b>-i</b> ignora maiuscole/minuscole</p><div class="cmd"><code>grep -rin &quot;admin_password&quot; etc</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>-n</b> mostra anche il numero di riga. Attento alle esche!</p></div></div><div class="step"><div class="sn">2</div><div class="sb"><h4>Trova un file per nome</h4><div class="cmd"><code>find ~/lab/soc101 -name &quot;chiave_*.key&quot;</code><button class="cp" title="copia">copia</button></div><p class="cw">cerca in tutte le sottocartelle i file che si chiamano chiave_qualcosa.key</p><p>Vedi un errore <i>Permission denied</i>? È una cartella che non puoi aprire (la sistemerai nella missione 8). Per nascondere gli errori:</p><div class="cmd"><code>find ~/lab/soc101 -name &quot;chiave_*.key&quot; 2&gt;/dev/null</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>2&gt;/dev/null</b> butta via i messaggi di errore</p></div></div></div>
+<div class="box trap"><h3>⚠️ Trappola</h3><p>La macchinetta del caffè ha anche lei una password. Non è quella che cerchi. E nel backup c'è una chiave falsa.</p></div>
+<div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="R6"><label>R6 · Il valore di <b>admin_password</b></label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="password"><button class="vf">Verifica</button><span class="st"></span></div></div><div class="q" data-k="R7"><label>R7 · Il codice nel nome del file <b>chiave_??????.key</b></label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="6 caratteri"><button class="vf">Verifica</button><span class="st"></span></div></div>
+<button class="hintbtn">💡 Indizio</button><div class="hint">R6 è il valore dopo <code>admin_password = </code> (rispetta maiuscole e numeri). R7 sono i 6 caratteri tra "chiave_" e ".key" nel nome del file trovato da find.</div></div>
+<div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div>
+</section>
+<section class="mission" id="m7" data-n="7">
+<div class="mh"><span class="mnum">MISSIONE 7</span><h2>🔀 Pipe e redirect</h2></div>
+<p class="meme">Unix philosophy: fai una cosa sola, falla bene, e passa il risultato al prossimo con un <code>|</code>.</p>
+<div class="grid2">
+<div class="box cosa"><h3>🎯 COSA fai</h3><p>Filtrare il log del firewall, contare i pacchetti bloccati e salvare il risultato in un file, aggiungendo una firma.</p></div>
+<div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p>Un analista di sicurezza estrae dai log solo quello che gli serve e lo salva come prova. <code>&gt;</code> crea o <b>sovrascrive</b> un file, <code>&gt;&gt;</code> <b>aggiunge</b> in fondo. Confonderli fa perdere dati: succede, anche ai professionisti.</p></div>
+</div>
+<div class="box come"><h3>🛠️ COME si fa</h3><div class="step"><div class="sn">1</div><div class="sb"><h4>Solo i pacchetti bloccati</h4><div class="cmd"><code>cd ~/lab/soc101</code><button class="cp" title="copia">copia</button></div><div class="cmd"><code>grep DROP server/log/firewall.log | head</code><button class="cp" title="copia">copia</button></div><p class="cw">le prime righe DROP: pacchetti scartati dal firewall</p><div class="cmd"><code>grep DROP server/log/firewall.log | wc -l</code><button class="cp" title="copia">copia</button></div><p class="cw">quanti sono in tutto? (si può anche con grep -c DROP)</p></div></div><div class="step"><div class="sn">2</div><div class="sb"><h4>Salva le prove in un file (>)</h4><div class="cmd"><code>mkdir missione7</code><button class="cp" title="copia">copia</button></div><div class="cmd"><code>grep DROP server/log/firewall.log &gt; missione7/drop.txt</code><button class="cp" title="copia">copia</button></div><p class="cw">tutte le righe DROP finiscono nel file invece che a schermo</p><div class="cmd"><code>wc -l missione7/drop.txt</code><button class="cp" title="copia">copia</button></div><p class="cw">controllo: stesso numero di prima</p></div></div><div class="step"><div class="sn">3</div><div class="sb"><h4>Firma il lavoro (>>)</h4><div class="cmd"><code>echo &quot;analizzato da TUONOME&quot; &gt;&gt; missione7/drop.txt</code><button class="cp" title="copia">copia</button></div><p class="cw">con <b>&gt;&gt;</b> la riga si aggiunge in fondo. Con un solo &gt; cancelleresti tutto il resto!</p><div class="cmd"><code>tail -n 2 missione7/drop.txt</code><button class="cp" title="copia">copia</button></div><p class="cw">verifica che la firma sia l'ultima riga</p></div></div><div class="step"><div class="sn">4</div><div class="sb"><h4>Fai controllare</h4><div class="cmd"><code>bash ~/lab/soc101/controlla.sh</code><button class="cp" title="copia">copia</button></div><p class="cw">se la missione 7 è giusta stampa CODICE K7</p></div></div></div>
+<div class="box trap"><h3>⚠️ Trappola</h3><p>Se hai usato <code>&gt;</code> invece di <code>&gt;&gt;</code> per la firma, il file ora contiene solo la firma. Rifai il passo 2 e poi il 3.</p></div>
+<div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="R8"><label>R8 · Quanti pacchetti <b>DROP</b> ci sono nel log?</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="numero"><button class="vf">Verifica</button><span class="st"></span></div></div><div class="q" data-k="K7"><label>K7 · Il codice di <b>controlla.sh</b> per la missione 7</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="6 caratteri"><button class="vf">Verifica</button><span class="st"></span></div></div>
+<button class="hintbtn">💡 Indizio</button><div class="hint">R8 è il numero stampato da <code>grep DROP server/log/firewall.log | wc -l</code>.</div></div>
+<div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div>
+</section>
+<section class="mission" id="m8" data-n="8">
+<div class="mh"><span class="mnum">MISSIONE 8 · EXTRA</span><h2>🔐 Permessi negati</h2></div>
+<p class="meme">"Permission denied" non è un insulto personale. È Linux che fa il suo lavoro.</p>
+<div class="grid2">
+<div class="box cosa"><h3>🎯 COSA fai</h3><p>Capire i permessi <code>rwx</code>, sbloccare la cartella <code>segreto</code> e rendere eseguibile uno script.</p></div>
+<div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p>Un permesso sbagliato è una vulnerabilità: un file di password leggibile da tutti, uno script modificabile da chiunque. In un attacco, il passo dopo "sono entrato" è "che permessi ho?" (si chiama <i>privilege escalation</i>).</p></div>
+</div>
+<div class="box come"><h3>🛠️ COME si fa</h3><div class="step"><div class="sn">1</div><div class="sb"><h4>Guarda i permessi</h4><div class="cmd"><code>cd ~/lab/soc101</code><button class="cp" title="copia">copia</button></div><div class="cmd"><code>ls -l</code><button class="cp" title="copia">copia</button></div><p class="cw">la prima colonna: d = cartella, poi rwx per proprietario, gruppo, altri</p><pre class="out">d---------  2 tu tu 4096 ... segreto      ← nessun permesso per nessuno</pre><div class="cmd"><code>cat segreto/flag.txt</code><button class="cp" title="copia">copia</button></div><p class="cw">Permission denied: come previsto</p></div></div><div class="step"><div class="sn">2</div><div class="sb"><h4>Sblocca la cartella</h4><div class="cmd"><code>chmod 700 segreto</code><button class="cp" title="copia">copia</button></div><p class="cw">7 = rwx (4+2+1) al proprietario, 0 al gruppo, 0 agli altri: solo tu</p><div class="cmd"><code>cat segreto/flag.txt</code><button class="cp" title="copia">copia</button></div><p class="cw">ora sì. La risposta è la parte tra le graffe.</p></div></div><div class="step"><div class="sn">3</div><div class="sb"><h4>Rendi eseguibile uno script</h4><div class="cmd"><code>ls -l script</code><button class="cp" title="copia">copia</button></div><p class="cw">benvenuto.sh non ha la x: non si può eseguire</p><div class="cmd"><code>chmod +x script/benvenuto.sh</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>+x</b> aggiunge il permesso di esecuzione</p><div class="cmd"><code>./script/benvenuto.sh</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>./</b> vuol dire "il file che sta qui". Leggi cosa stampa... 🥚</p></div></div><div class="step"><div class="sn">4</div><div class="sb"><h4>E sudo?</h4><p><code>sudo</code> esegue un comando come <b>root</b>, l'amministratore. Qui non serve: i file sono tuoi. Regola d'oro: si usa sudo solo quando serve davvero, e mai su un comando che non si capisce.</p></div></div><div class="step"><div class="sn">5</div><div class="sb"><h4>Fai controllare</h4><div class="cmd"><code>bash ~/lab/soc101/controlla.sh</code><button class="cp" title="copia">copia</button></div><p class="cw">se la missione 8 è giusta stampa CODICE K8</p></div></div></div>
+<div class="box trap"><h3>⚠️ Trappola</h3><p><code>chmod 777</code> "per far funzionare tutto" è il modo più veloce per creare una falla. Non farlo sui sistemi veri.</p></div>
+<div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="R9"><label>R9 · La flag dentro <b>segreto/flag.txt</b> (solo la parte tra { })</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="parola_parola"><button class="vf">Verifica</button><span class="st"></span></div></div><div class="q" data-k="K8"><label>K8 · Il codice di <b>controlla.sh</b> per la missione 8</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="6 caratteri"><button class="vf">Verifica</button><span class="st"></span></div></div>
+<button class="hintbtn">💡 Indizio</button><div class="hint">R9 è la parola tra FLAG{ e }, senza le graffe. Per K8 servono tutte e tre le cose: cartella sbloccata, script eseguibile, script eseguito.</div></div>
+<div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div>
+</section>
+<section class="mission" id="m9" data-n="9">
+<div class="mh"><span class="mnum">MISSIONE 9 · EXTRA</span><h2>👾 Caccia ai processi</h2></div>
+<p class="meme">Il tuo PC fa rumore e la ventola gira a palla? Potrebbe essere un cryptominer. O Chrome con 40 schede.</p>
+<div class="grid2">
+<div class="box cosa"><h3>🎯 COSA fai</h3><p>Trovare due processi sospetti avviati dal lab: un <b>cryptominer</b> finto e una <b>backdoor</b> finta in ascolto su una porta. Poi chiuderli.</p></div>
+<div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p>Un processo è un programma in esecuzione. Malware e backdoor sono processi: girano in silenzio e a volte ascoltano su una porta, in attesa dell'attaccante. Trovarli e fermarli è il lavoro di chi risponde agli incidenti. Ed ecco a cosa serve un firewall: anche se una backdoor ascolta, dall'esterno non deve essere raggiungibile.</p></div>
+</div>
+<div class="box come"><h3>🛠️ COME si fa</h3><div class="step"><div class="sn">1</div><div class="sb"><h4>Elenca i processi</h4><div class="cmd"><code>ps aux | grep lab_</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>ps aux</b> elenca tutti i processi; grep tiene solo quelli con "lab_" nel nome</p><pre class="out">tu  4321 ... lab_cryptominer_xxxxxx 86400
+tu  4325 ... lab_backdoor -m http.server 81NN --bind 127.0.0.1</pre><p>La seconda colonna è il <b>PID</b>, il numero del processo. L'ultima riga con "grep lab_" è il grep stesso: ignorala.</p></div></div><div class="step"><div class="sn">2</div><div class="sb"><h4>Chi ascolta su una porta?</h4><div class="cmd"><code>ss -tlnp</code><button class="cp" title="copia">copia</button></div><p class="cw">porte TCP in ascolto. Cerca una porta che inizia con 81: è la backdoor</p><div class="cmd"><code>curl http://127.0.0.1:PORTA</code><button class="cp" title="copia">copia</button></div><p class="cw">sostituisci PORTA con il numero trovato: la backdoor risponde!</p></div></div><div class="step"><div class="sn">3</div><div class="sb"><h4>Chiudi tutto</h4><div class="cmd"><code>kill PID</code><button class="cp" title="copia">copia</button></div><p class="cw">sostituisci PID con il numero del processo (prima il cryptominer, poi la backdoor)</p><div class="cmd"><code>ps aux | grep lab_</code><button class="cp" title="copia">copia</button></div><p class="cw">controlla che siano spariti</p><div class="cmd"><code>ss -tln</code><button class="cp" title="copia">copia</button></div><p class="cw">e che la porta non sia più in ascolto</p></div></div><div class="step"><div class="sn">4</div><div class="sb"><h4>Fai controllare</h4><div class="cmd"><code>bash ~/lab/soc101/controlla.sh</code><button class="cp" title="copia">copia</button></div><p class="cw">se la missione 9 è giusta stampa CODICE K9</p></div></div></div>
+<div class="box trap"><h3>⚠️ Trappola</h3><p>Prima di uccidere un processo, <b>annota</b> nome e porta: servono per le risposte. Hai già ucciso tutto o hai riavviato la VM? Rilancia solo i processi con <code>bash ~/Scaricati/lab_linux_soc.sh processi</code> (non cancella niente).</p></div>
+<div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="R10"><label>R10 · Il codice nel nome del <b>cryptominer</b> (dopo lab_cryptominer_)</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="6 caratteri"><button class="vf">Verifica</button><span class="st"></span></div></div><div class="q" data-k="R11"><label>R11 · La <b>porta</b> della backdoor</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="numero"><button class="vf">Verifica</button><span class="st"></span></div></div><div class="q" data-k="K9"><label>K9 · Il codice di <b>controlla.sh</b> per la missione 9</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="6 caratteri"><button class="vf">Verifica</button><span class="st"></span></div></div>
+<button class="hintbtn">💡 Indizio</button><div class="hint">R10 sono i 6 caratteri dopo lab_cryptominer_. R11 è il numero di porta dopo 127.0.0.1: (inizia con 81).</div></div>
+<div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div>
+</section>
+<section class="mission" id="m10" data-n="10">
+<div class="mh"><span class="mnum">MISSIONE 10 · BOSS</span><h2>🐉 BOSS · Il brute force</h2></div>
+<p class="meme">Final boss: niente comandi nuovi. Solo quelli che sai già, messi in fila con i pipe. Esattamente come fa un analista L1 alle 3 di notte.</p>
+<div class="grid2">
+<div class="box cosa"><h3>🎯 COSA fai</h3><p>Dal file <code>auth.log</code> scopri <b>chi</b> ha provato a indovinare una password via SSH, <b>quante volte</b> ci ha provato e <b>se è riuscito a entrare</b> (e con quale utente).</p></div>
+<div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p>Il <b>brute force</b> (forza bruta) è uno degli allarmi più comuni in un SOC: un programma prova migliaia di password finché ne indovina una. Le tre domande che fa sempre l'analista sono: <b>da dove</b> arriva? <b>quanti</b> tentativi? <b>è entrato</b>? Se è entrato, l'allarme diventa un <b>incidente</b>.</p></div>
+</div>
+<div class="box come"><h3>🛠️ COME si fa</h3>
+<div class="step"><div class="sn">1</div><div class="sb"><h4>Entra nella cartella dei log</h4><div class="cmd"><code>cd ~/lab/soc101/server/log</code><button class="cp" title="copia">copia</button></div><p class="cw">D'ora in poi tutti i comandi lavorano su <code>auth.log</code>, che è in questa cartella.</p></div></div>
+<div class="step"><div class="sn">2</div><div class="sb"><h4>Guarda solo i tentativi falliti</h4><div class="cmd"><code>grep &quot;Failed password&quot; auth.log</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>grep</b> tiene solo le righe che contengono il testo tra virgolette. Le virgolette servono perché il testo contiene uno spazio. Vedrai tante righe: troppe da contare a occhio.</p><pre class="out">Dec 10 02:13:05 soc-its sshd[2190]: Failed password for <b>UTENTE</b> from <b>IP</b> port 50122 ssh2</pre><p>Ogni riga ti dice: <b>per quale utente</b> ha provato la password e <b>da quale IP</b> (dopo la parola <i>from</i>).</p></div></div>
+<div class="step"><div class="sn">3</div><div class="sb"><h4>Tieni solo gli IP</h4><div class="cmd"><code>grep &quot;Failed password&quot; auth.log | grep -o &quot;from [0-9.]*&quot; | head</code><button class="cp" title="copia">copia</button></div><p class="cw">Il simbolo <b>|</b> (pipe) passa l'output del primo comando al secondo. <b>grep -o</b> stampa <b>solo il pezzo</b> che corrisponde: la parola <i>from</i> seguita da numeri e punti, cioè l'IP. <b>head</b> ne mostra solo 10 per non riempire lo schermo.</p></div></div>
+<div class="step"><div class="sn">4</div><div class="sb"><h4>Conta quante volte compare ogni IP</h4><div class="cmd"><code>grep &quot;Failed password&quot; auth.log | grep -o &quot;from [0-9.]*&quot; | sort | uniq -c | sort -rn | head -5</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>sort</b> mette in ordine (così gli IP uguali finiscono vicini) · <b>uniq -c</b> unisce le righe uguali e scrive davanti quante erano · <b>sort -rn</b> ordina per numero, dal più grande (<b>r</b> = al contrario, <b>n</b> = numerico) · <b>head -5</b> mostra i primi 5.</p><pre class="out">     NN from 203.0.113.xxx    ← il primo della classifica
+      3 from 198.51.100.yy
+      3 from 198.51.100.zz</pre><p>Il primo della lista è il tuo attaccante (<b>R12</b>). Il numero a sinistra è quante volte ha sbagliato la password (<b>R14</b>). Gli altri IP con 2-3 tentativi sono il "rumore di fondo" di Internet: bot che provano a caso.</p></div></div>
+<div class="step"><div class="sn">5</div><div class="sb"><h4>È riuscito a entrare?</h4><div class="cmd"><code>grep &quot;Accepted&quot; auth.log</code><button class="cp" title="copia">copia</button></div><p class="cw">Mostra tutti gli accessi <b>riusciti</b>. Cerca la riga con lo <b>stesso IP</b> dell'attaccante: il nome dopo <i>for</i> è l'utente violato (<b>R13</b>).</p><p>Vuoi farlo in un colpo solo? Scrivi tu l'IP al posto delle X: <code>grep &quot;203.0.113.XXX&quot; auth.log | grep Accepted</code></p></div></div>
+<div class="step"><div class="sn">6</div><div class="sb"><h4>Che cosa ha fatto appena entrato?</h4><div class="cmd"><code>grep &quot;sudo&quot; auth.log</code><button class="cp" title="copia">copia</button></div><p class="cw">Guarda il comando dopo <i>COMMAND=</i>. Ha letto <code>/etc/shadow</code>, il file dove Linux tiene le password (cifrate) di tutti gli utenti. In un SOC vero, a questo punto si apre un <b>incidente</b> e si avvisa subito il responsabile.</p></div></div>
+</div>
+<div class="box trap"><h3>⚠️ Trappole</h3><p>1) L'<b>ultima</b> riga del file non è l'attaccante: è un collega che si è collegato la sera (ti serviva per la R5). 2) Se scrivi <code>Failed password</code> senza virgolette, grep cerca la parola <i>Failed</i> in un file che si chiama <i>password</i>, che non esiste. 3) Copia l'IP <b>senza</b> la parola <i>from</i>.</p></div>
+<div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="R12"><label>R12 · L'<b>IP dell'attaccante</b> (quello con più tentativi falliti)</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="es. 203.0.113.x"><button class="vf">Verifica</button><span class="st"></span></div></div><div class="q" data-k="R14"><label>R14 · Quanti <b>tentativi falliti</b> ha fatto quell'IP?</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="numero"><button class="vf">Verifica</button><span class="st"></span></div></div><div class="q" data-k="R13"><label>R13 · Con quale <b>utente</b> è riuscito a entrare?</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="nome utente"><button class="vf">Verifica</button><span class="st"></span></div></div>
+<button class="hintbtn">💡 Indizio</button><div class="hint">R12 e R14 escono dallo stesso comando del passo 4: IP a destra, numero a sinistra. Per R13: nel passo 5 c'è <b>una sola</b> riga Accepted che arriva da un IP che inizia con 203.0.113.</div></div>
+<div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div>
+</section>
+<section class="mission" id="m11" data-n="11">
+<div class="mh"><span class="mnum">MISSIONE 11 · EPILOGO</span><h2>📡 I log veri della tua VM</h2></div>
+<p class="meme">Fino a qui log finti, preparati dal docente. Ora i log veri: quelli che la tua VM scrive da sola, anche adesso, mentre leggi.</p>
+<div class="grid2">
+<div class="box cosa"><h3>🎯 COSA fai</h3><p>Guardi dove Linux salva i suoi log, <b>scrivi tu un evento</b> nel registro di sistema e lo <b>ritrovi</b> con <code>journalctl</code>, come visto nella teoria.</p></div>
+<div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p>Un analista deve sapere <b>dove</b> cercare: i file di testo in <code>/var/log</code> (scritti da rsyslog) e il <b>journal</b> di systemd (letto con journalctl). Scrivere un evento di prova è anche il modo in cui si collauda che i log funzionino: lo rifarete quando li manderemo al SIEM.</p></div>
+</div>
+<div class="box come"><h3>🛠️ COME si fa</h3>
+<div class="step"><div class="sn">1</div><div class="sb"><h4>Curiosa in /var/log</h4><div class="cmd"><code>ls /var/log</code><button class="cp" title="copia">copia</button></div><p class="cw"><code>/var/log</code> è la cartella dei log di sistema. Se hai installato <b>rsyslog</b> nella parte A (gruppo Blue Team) vedrai anche <code>auth.log</code> e <code>syslog</code>. Se non ci sono, va bene lo stesso: vuol dire che sulla tua VM c'è solo il journal.</p></div></div>
+<div class="step"><div class="sn">2</div><div class="sb"><h4>Le ultime righe del journal</h4><div class="cmd"><code>sudo journalctl -n 20</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>journalctl</b> legge il registro di systemd. <b>-n 20</b> = mostra le ultime 20 righe. Serve <b>sudo</b> perché i log di sistema li legge solo l'amministratore: ti chiede la tua password (mentre scrivi non compaiono asterischi, è normale). Se si apre una pagina che scorre, esci con <kbd>q</kbd>.</p></div></div>
+<div class="step"><div class="sn">3</div><div class="sb"><h4>Scrivi tu un evento</h4><p>Al posto di <b>N</b> metti il <b>tuo numero di registro</b> e al posto di Nome il tuo nome.</p><div class="cmd"><code>logger -t soclab &quot;SOC-LAB-N test di Nome&quot;</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>logger</b> scrive un messaggio nel registro di sistema, come farebbe un programma. <b>-t soclab</b> mette un'etichetta (<i>tag</i>) al messaggio, così lo ritrovi facilmente. Esempio per il numero 7: <code>logger -t soclab "SOC-LAB-7 test di Mario"</code></p></div></div>
+<div class="step"><div class="sn">4</div><div class="sb"><h4>Ritrovalo</h4><div class="cmd"><code>sudo journalctl -t soclab</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>-t soclab</b> = mostra solo i messaggi con quell'etichetta. Dovresti vedere la tua riga con data, ora, nome della macchina e messaggio. Esci con <kbd>q</kbd> se serve.</p><pre class="out">Dec 11 10:42:13 soa-rossi soclab[2345]: SOC-LAB-7 test di Mario</pre></div></div>
+<div class="step"><div class="sn">5</div><div class="sb"><h4>Salva la prova in un file</h4><div class="cmd"><code>mkdir -p ~/lab/soc101/missione11</code><button class="cp" title="copia">copia</button></div><div class="cmd"><code>sudo journalctl -t soclab --no-pager &gt; ~/lab/soc101/missione11/evento.txt</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>mkdir -p</b> crea la cartella (e non si lamenta se c'è già). <b>--no-pager</b> stampa tutto senza aprire la pagina che scorre. <b>&gt;</b> manda l'output nel file invece che sullo schermo (missione 7).</p></div></div>
+<div class="step"><div class="sn">6</div><div class="sb"><h4>Fai controllare</h4><div class="cmd"><code>bash ~/lab/soc101/controlla.sh</code><button class="cp" title="copia">copia</button></div><p class="cw">Nella sezione <b>MISSIONE 11</b> compare il codice <b>K11</b>: scrivilo qui sotto.</p></div></div>
+</div>
+<div class="box trap"><h3>⚠️ Trappole</h3><p>1) Nel messaggio ci deve essere il <b>tuo</b> numero, scritto attaccato: <code>SOC-LAB-7</code>, non <code>SOC-LAB-N</code> e non <code>SOC LAB 7</code>. 2) Hai sbagliato? Rilancia <code>logger</code> con il messaggio giusto e rifai il passo 5: il file viene riscritto. 3) Il file va creato con journalctl, non scritto a mano: il controllo guarda anche l'etichetta <i>soclab</i>.</p></div>
+<div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="K11"><label>K11 · Il codice della missione 11 dato da <code>controlla.sh</code></label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="6 caratteri"><button class="vf">Verifica</button><span class="st"></span></div></div>
+<button class="hintbtn">💡 Indizio</button><div class="hint">Se controlla.sh dice ✘ sul contenuto, apri il file con <code>cat ~/lab/soc101/missione11/evento.txt</code>: se è vuoto, journalctl non ha trovato niente con l'etichetta soclab (rifai il passo 3 e controlla di aver scritto <code>-t soclab</code>).</div></div>
+<div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div>
+</section>
+   <section class="mission" id="uova">
+    <div class="mh"><span class="mnum">BONUS</span><h2>🥚 Uova di Pasqua</h2></div>
+    <p class="meme">Gli hacker veri leggono tutto. Anche quello che non dovrebbero (nel loro laboratorio).</p>
+    <div class="box"><h3>Come funziona</h3><p>Nei file del lab sono nascoste delle stringhe <code>EGG{...}</code>. Altre uova si sbloccano facendo cose strane in questa console. Incolla qui sotto le uova trovate nei file. Indizi: leggi fino in fondo, curiosa nella history, segui il coniglio bianco, i nomi con gli spazi, i treni, gli script eseguiti.</p>
+     <div class="q" data-k="egg"><label>Incolla un uovo (es. EGG{qualcosa})</label><div class="qi"><input type="text" placeholder="EGG{...}" spellcheck="false"><button class="vf">Verifica</button><span class="st"></span></div></div>
+    </div>
+    <div class="box"><h3>🔒 Le 3 uova della console</h3>
+<p>Queste non stanno nei file: si sbloccano facendo la cosa giusta <b>in questa pagina</b>. Ogni enigma ha un secondo indizio, ma prova prima a ragionarci (e a cercare su Internet).</p>
+<div class="eggh"><h4>🎮 Uovo A · Il codice delle 30 vite</h4>
+<p>Negli anni '80 un programmatore lo nascose in un videogioco perché per lui era troppo difficile da finire. Da allora è il trucco più famoso della storia dei videogiochi, e porta il nome della casa che lo pubblicò. <b>Dieci tasti: otto frecce e due lettere.</b> Questa console lo ascolta sempre.</p>
+<button class="hintbtn">💡 Secondo indizio</button><div class="hint">Cerca "codice 30 vite Contra". Le frecce si premono sulla tastiera, le due lettere in minuscolo, tutto di fila e senza errori: se sbagli un tasto si riparte da capo.</div></div>
+<div class="eggh"><h4>🕶️ Uovo B · Due porte, un solo hacker</h4>
+<p><b>Porta 1:</b> bussa sul nome in alto a sinistra tante volte quanti sono i peccati capitali. Senza fermarti.<br><b>Porta 2:</b> nel 2015 un film anni '80 finanziato dal pubblico ha creato l'hacker più potente di Internet, quello che "hackera nel tempo". Il suo nome, scritto nel posto giusto di questa console, apre la porta.</p>
+<button class="hintbtn">💡 Secondo indizio</button><div class="hint">Porta 1: meno di un secondo tra un click e l'altro, sul logo <b>SOC//ITS</b>. Porta 2: il film è <i>Kung Fury</i>; il nome è una parola sola, in inglese, da scrivere in una casella di risposta di una missione qualsiasi.</div></div>
+<div class="eggh"><h4>☠️ Uovo C · Il comando proibito</h4>
+<p>Cancella <b>tutto</b>: ricorsivamente, con la forza, partendo dalla radice dell'albero. Ogni meme su Linux ti dice di non scriverlo mai. Qui, in una casella di risposta, è innocuo. E l'hai già letto, scritto in piccolo, in una delle missioni.</p>
+<button class="hintbtn">💡 Secondo indizio</button><div class="hint">Torna alla missione 4 e leggi la frase sotto il titolo. Quel comando va scritto in una casella di risposta della console.</div>
+<p class="small" style="color:var(--r);margin-top:.5rem"><b>⚠️ Mai nel terminale della VM.</b> Lì il comando è vero: con <code>sudo</code> davanti può distruggere il sistema. Si scrive solo qui.</p></div>
+</div>
+<div class="box"><h3>Le tue uova</h3><div id="egglist" class="egglist"></div></div>
+   </section>
+   <section class="mission" id="consegna">
+    <div class="mh"><span class="mnum">FINE</span><h2>📤 Consegna</h2></div>
+    <div class="box"><h3>Riepilogo</h3><div id="riep"></div></div>
+    <div class="box come"><h3>Cosa consegnare sulla FAD</h3>
+     <div class="step"><div class="sn">1</div><div class="sb"><h4>Screenshot di questa pagina</h4><p>Con il riepilogo e il codice finale visibili.</p></div></div>
+     <div class="step"><div class="sn">2</div><div class="sb"><h4>Screenshot di controlla.sh</h4><div class="cmd"><code>bash ~/lab/soc101/controlla.sh</code><button class="cp">copia</button></div><p class="cw">Con il RIEPILOGO finale visibile.</p></div></div>
+     <div class="step"><div class="sn">3</div><div class="sb"><h4>Carica i due screenshot</h4><p>Nel compito del lab L02b sulla FAD.</p></div></div>
+    </div>
+    <div class="box trap"><h3>Reset</h3><p>Hai sbagliato numero di registro? <button id="reset" class="small">Cancella i progressi ed esci</button></p></div>
+   </section>
+  </main>
+ </div>
+</div>
+<div id="tour" class="hidden"><div id="spot"></div><div id="tip"><div id="tiptxt"></div><div class="tipnav"><button id="tprev">←</button><span id="tstep"></span><button id="tnext">avanti →</button><button id="tskip">salta</button></div></div></div>
+<div id="toasts"></div>
+<script>(function(){
+'use strict';
+const DATA={"W1": ["pinguino", "biscotto", "panzerotto", "tiramisu", "cannolo", "arancino", "bombolone", "gianduia", "focaccia", "grissino", "babba", "cassata", "zeppola", "crostata", "ciambella", "meringa", "sfogliata", "pandoro", "panettone", "cantucci", "amaretto", "bicerin", "farinata", "gelato", "granita", "torrone", "strudel", "brioche", "krapfen", "tigella"], "W2": ["Inverno2026", "Juventus1897", "Torino2006", "Password123", "Qwerty2026", "Admin2026", "Mole1889", "Gianduja99", "Superga1949", "Valentino55", "Bicerin42", "Lingotto23", "Dora2026", "Po2026Torino", "Crocetta77", "Sabaudo1861", "Cavour1810", "Barolo2016", "Nebbiolo88", "Vermouth1786", "Bagnacauda3", "Agnolotti7", "Tajarin21", "Fassona64", "Grissino1679", "Pinguino007", "Matrix1999", "Hackerman42", "Neo2026", "Trinity101"], "W3": ["cyber_ninja", "pacchetto_ribelle", "bit_ninja", "root_dello_scoglio", "kernel_furioso", "shell_dorata", "byte_veloce", "sudo_supremo", "porta_chiusa", "log_parlante", "pinguino_ombra", "firewall_umano", "pacchetto_perso", "ping_infinito", "tcp_ostinato", "udp_ribelle", "dns_misterioso", "arp_bugiardo", "nmap_curioso", "grep_veggente", "chmod_magico", "cat_affamato", "tail_vigile", "awk_saggio", "pipe_infinita", "bash_eroico", "hash_segreto", "token_furtivo", "cookie_avvelenato", "syn_solitario"], "U": ["marco", "giulia", "luca", "sara", "matteo", "chiara", "davide", "elena", "simone", "federica", "andrea", "martina", "paolo", "alessia", "lorenzo", "valentina", "nicola", "francesca", "stefano", "ilaria", "giorgio", "silvia", "roberto", "beatrice", "fabio", "camilla", "enrico", "noemi", "tommaso", "aurora"], "PORTS": [22, 3389, 445, 23, 3306, 5900]};const SALT="SOA-dic2026";const QK=[["m0", ["go"]], ["m1", ["R1"]], ["m2", ["R2"]], ["m3", ["R3", "R4"]], ["m4", ["K4"]], ["m5", ["R5"]], ["m6", ["R6", "R7"]], ["m7", ["R8", "K7"]], ["m8", ["R9", "K8"]], ["m9", ["R10", "R11", "K9"]], ["m10", ["R12", "R13", "R14"]], ["m11", ["K11"]]];const EGGS_FILE=["leggi_fino_in_fondo", "chi_legge_la_history_trova_tesori", "spazi_nei_nomi", "seguito_il_coniglio_bianco", "ciuf_ciuf", "chmod_piu_x"];const EGGS_CONSOLE=["konami", "hackerman", "nice_try"];
+
+/* ---------- SHA-256 (sincrono, funziona anche da file://) ---------- */
+function sha256(ascii){
+  function rr(v,a){return (v>>>a)|(v<<(32-a));}
+  const K=[],H=[];let p=0;const ip={};
+  for(let c=2;p<64;c++){ if(!ip[c]){ for(let i=0;i<313;i+=c) ip[i]=c; H[p]=(Math.pow(c,.5)*4294967296)|0; K[p++]=(Math.pow(c,1/3)*4294967296)|0; } }
+  const bytes=new TextEncoder().encode(ascii);const words=[];const bl=bytes.length*8;
+  const msg=Array.from(bytes);msg.push(0x80);while(msg.length%64!==56)msg.push(0);
+  for(let i=0;i<msg.length;i+=4)words.push((msg[i]<<24)|(msg[i+1]<<16)|(msg[i+2]<<8)|msg[i+3]);
+  words.push(Math.floor(bl/4294967296)|0);words.push(bl|0);
+  let h=H.slice(0,8);
+  for(let j=0;j<words.length;){
+    const w=words.slice(j,j+=16);const old=h.slice(0);
+    for(let i=0;i<64;i++){
+      const w15=w[i-15],w2=w[i-2];const a=h[0],e=h[4];
+      const t1=h[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&h[5])^((~e)&h[6]))+K[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      const t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&h[1])^(a&h[2])^(h[1]&h[2]));
+      h=[(t1+t2)|0].concat(h);h[4]=(h[4]+t1)|0;h.length=8;
+    }
+    for(let i=0;i<8;i++)h[i]=(h[i]+old[i])|0;
+  }
+  return h.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
+const codice=(tag,N)=>sha256(SALT+':'+tag+':'+N).slice(0,6);
+
+/* ---------- risposte attese (stesse formule di lab_linux_soc.sh) ---------- */
+function vittima(N){const u=DATA.U[(N*17)%30];let v=DATA.U[(N*23+5)%30];if(v===u)v=DATA.U[(N*23+6)%30];return v;}
+function attese(N){
+  const BD=40+N, ND=75+(N*5)%20, AC=150+(N*9)%50;
+  return {
+    go:'pronto',
+    R1:codice('agente',N), R2:DATA.W1[(N*7)%30], R3:String(5+(N*4)%9), R4:String(BD+ND+AC),
+    K4:codice('K4',N), R5:DATA.U[(N*17)%30], R6:DATA.W2[(N*11)%30], R7:codice('chiave',N),
+    R8:String(BD+ND), K7:codice('K7',N), R9:DATA.W3[(N*13)%30], K8:codice('K8',N),
+    R10:codice('miner',N), R11:String(8100+N), K9:codice('K9',N),
+    R12:'203.0.113.'+(100+N), R13:vittima(N), R14:String(20+(N*7)%17), K11:codice('K11',N)
+  };
+}
+window.__attese=attese; /* per il collaudo */
+
+/* ---------- stato ---------- */
+let S={nome:'',N:0,ok:{},eggs:[],hints:0,tour:false,fails:0};
+let A={};
+const KEY=n=>'soa-l02b-'+n;
+function save(){try{localStorage.setItem(KEY(S.N),JSON.stringify(S));localStorage.setItem('soa-l02b-last',String(S.N));}catch(e){}}
+function load(n){try{const v=localStorage.getItem(KEY(n));if(v)return JSON.parse(v);}catch(e){}return null;}
+
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+
+/* ---------- toast ---------- */
+function toast(title,txt,cls){
+  const d=document.createElement('div');d.className='toast '+(cls||'');
+  d.innerHTML='<b>'+title+'</b>'+(txt||'');$('#toasts').appendChild(d);
+  setTimeout(()=>{d.style.opacity='0';d.style.transition='opacity .5s';setTimeout(()=>d.remove(),500)},4200);
+}
+
+/* ---------- login ---------- */
+function enter(){
+  const nome=$('#lname').value.trim(), n=parseInt($('#lnum').value,10);
+  if(!nome){toast('Chi sei?','Scrivi nome e cognome. Anche gli hacker hanno un nome (di battaglia, ma qui serve quello vero).','r');return;}
+  if(!(n>=1&&n<=30)){toast('Numero non valido','Il numero di registro va da 1 a 30.','r');return;}
+  const old=load(n);
+  S=old&&old.nome?old:{nome:nome,N:n,ok:{},eggs:[],hints:0,tour:false,fails:0};
+  S.nome=nome;S.N=n;A=attese(n);save();start();
+}
+function start(){
+  $('#login').classList.add('hidden');$('#app').classList.remove('hidden');
+  $('#agent').textContent='agente '+S.nome+' · n.'+S.N;
+  $$('.q').forEach(q=>{const k=q.dataset.k;if(S.ok[k]){const i=q.querySelector('input');i.value=S.ok[k];q.classList.add('ok');q.querySelector('.st').textContent='✔ giusto';}});
+  refresh();show('tutorial');
+  if(!S.tour)setTimeout(tourStart,500);
+}
+
+/* ---------- navigazione ---------- */
+const ORDER=['tutorial'].concat(QK.map(x=>x[0])).concat(['uova','consegna']);
+let cur='tutorial';
+function show(id){
+  cur=id;$$('.mission').forEach(m=>m.classList.toggle('show',m.id===id));
+  $$('nav li').forEach(li=>li.classList.toggle('act',li.dataset.t===id));
+  $('#main').scrollTop=0;
+  if(id==='consegna')riepilogo();
+  if(id==='uova')eggList();
+}
+$$('nav li').forEach(li=>li.onclick=()=>show(li.dataset.t));
+$$('.next').forEach(b=>b.onclick=()=>{const i=ORDER.indexOf(cur);if(i<ORDER.length-1)show(ORDER[i+1]);});
+$$('.prev').forEach(b=>b.onclick=()=>{const i=ORDER.indexOf(cur);if(i>0)show(ORDER[i-1]);});
+
+/* ---------- copia ---------- */
+function copia(txt,btn){
+  const done=()=>{btn.textContent='copiato!';btn.classList.add('ok');setTimeout(()=>{btn.textContent='copia';btn.classList.remove('ok')},1400);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,()=>fallback());}else fallback();
+  function fallback(){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');done();}catch(e){toast('Copia non riuscita','Seleziona il comando con il mouse e copialo a mano.','r');}t.remove();}
+}
+$$('.cp').forEach(b=>b.onclick=()=>copia(b.parentElement.querySelector('code').textContent,b));
+
+/* ---------- verifica ---------- */
+const WRONG=['Il firewall ti ha DROPpato. Riprova.','Errore 404: risposta non trovata.','Quasi. Come la password "password1".','Hai provato a spegnere e riaccendere? (scherzo, rileggi l\'indizio)','Negativo, agente. Ricontrolla il terminale.','Segmentation fault (core dumped). Dai, riprova.','Questa risposta ha i permessi sbagliati: ---------','Mmm. Anche ChatGPT avrebbe sbagliato: le risposte sono solo nella tua VM.'];
+const RIGHT=['Accesso consentito.','Pacchetto ACCEPTato.','Bersaglio colpito.','Hackerman sarebbe fiero.','root@soc: risposta corretta.','Nice. Molto nice.'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function norm(k,v){
+  v=v.trim().replace(/[.;,!]+$/,'');
+  if(k==='R9')v=v.replace(/^FLAG\{/i,'').replace(/\}$/,'');
+  if(['R3','R4','R8','R11','R14'].includes(k))v=v.replace(/\D/g,'').replace(/^0+(?=\d)/,'');
+  if(k==='R12')v=v.replace(/^(SRC=|from\s+)/i,'');
+  if(k==='R7'||k==='R10')v=v.replace(/^(chiave_|lab_cryptominer_)/i,'').replace(/\.key$/i,'');
+  return v.toLowerCase();
+}
+function speciali(v){
+  const s=v.trim().toLowerCase();
+  if(/rm\s+-rf\s+\//.test(s)){document.body.classList.add('quake');setTimeout(()=>document.body.classList.remove('quake'),1600);toast('Bel tentativo.','Questa console non ha root. E nemmeno tu, qui. 🥚','y');egg('nice_try');return true;}
+  if(s==='42'){toast('42','La risposta alla domanda fondamentale sulla vita, l\'universo e tutto quanto. Ma non a questa.','y');return true;}
+  if(s==='hackerman'){document.body.classList.toggle('hack');toast('HACKERMAN MODE','Hai trovato una modalità segreta. 🥚','g');egg('hackerman');return true;}
+  if(s==='matrix'||s==='neo'){matrix(5000);toast('Wake up, Neo...','Il coniglio bianco però sta nei file del lab.','g');return true;}
+  if(/^(ls|cd|cat|grep|pwd)(\s|$)/.test(s)){toast('Comando nel posto sbagliato','I comandi vanno nel <b>terminale</b>, qui solo le risposte. 😅','y');return true;}
+  if(s==='sudo'||s.startsWith('sudo ')){toast('sudo?','Qui non serve sudo. Questa console si fida di te (più o meno).','y');return true;}
+  return false;
+}
+function verifica(q){
+  const k=q.dataset.k,inp=q.querySelector('input'),st=q.querySelector('.st');const raw=inp.value;
+  if(!raw.trim())return;
+  if(k==='egg'){eggInput(raw);inp.value='';return;}
+  const exp=k==='demo'?'pinguino':A[k];
+  const giusta=norm(k,raw)===String(exp).toLowerCase();
+  if(!giusta&&speciali(raw))return;
+  if(giusta){
+    q.classList.remove('ko');q.classList.add('ok');st.textContent='✔ giusto';
+    if(k!=='demo'){const first=Object.keys(S.ok).length===0;S.ok[k]=raw.trim();save();refresh();
+      if(first)toast('🏅 Primo sangue','La tua prima risposta giusta. Ne mancano poche.','g');
+      else toast('✔ '+pick(RIGHT),'','g');
+      missionCheck();}
+    else toast('✔ Perfetto','Hai capito come funziona. Così per tutte le missioni.','g');
+  }else{
+    q.classList.remove('ok');void q.offsetWidth;q.classList.add('ko');st.textContent='✘ riprova';S.fails++;save();
+    if(S.fails===10)toast('🏅 Perseveranza','10 tentativi sbagliati. Il vero hacker non molla (ma legge l\'indizio).','y');
+    else toast('✘ '+pick(WRONG),'','r');
+  }
+}
+$$('.q').forEach(q=>{q.querySelector('.vf').onclick=()=>verifica(q);q.querySelector('input').addEventListener('keydown',e=>{if(e.key==='Enter')verifica(q);});});
+$$('.hintbtn').forEach(b=>b.onclick=()=>{const h=b.nextElementSibling;if(!h.classList.contains('show')){h.classList.add('show');S.hints++;save();if(S.hints===1)toast('💡 Indizio usato','Nessuna penalità. Leggere la documentazione è da professionisti.','y');}});
+
+function mdone(id){const e=QK.find(x=>x[0]===id);return e&&e[1].every(k=>S.ok[k]);}
+function missionCheck(){
+  const m=QK.find(x=>x[0]===cur);if(!m)return;
+  if(mdone(cur)){
+    const msg={m4:'Sei sopravvissuto a rm. Non tutti ce la fanno.',m9:'Processi eliminati. Il SOC Lab ti offre un caffè (virtuale).',m10:'BOSS SCONFITTO. Hai ricostruito un attacco brute force come un analista L1 vero.',m11:'Hai scritto e letto un evento nei log veri della tua VM. Presto li manderemo a un server centrale (il SIEM).'}[cur]||'Missione completata. Avanti la prossima!';
+    toast('🎯 Missione '+cur.slice(1)+' completata',msg,'g');
+    if(cur==='m10'||cur==='m11')matrix(3500);
+    if(QK.every(x=>mdone(x[0])))setTimeout(()=>toast('🐧 PINGUINO D\'ORO','Tutte le missioni completate! Vai alla Consegna.','g'),1200);
+  }
+}
+function refresh(){
+  const tot=QK.reduce((a,x)=>a+x[1].length,0),ok=QK.reduce((a,x)=>a+x[1].filter(k=>S.ok[k]).length,0);
+  const p=Math.round(ok*100/tot);$('#pbar').style.width=p+'%';$('#ptxt').textContent=p+'%';
+  $$('nav li').forEach(li=>{const t=li.dataset.t;if(QK.find(x=>x[0]===t)){const d=mdone(t);li.classList.toggle('done',d);li.querySelector('.ck').textContent=d?'✔':'○';}});
+  $('#ecount').textContent=S.eggs.length;
+}
+
+/* ---------- uova ---------- */
+const EGGTOT=EGGS_FILE.length+EGGS_CONSOLE.length;
+function egg(id){if(!S.eggs.includes(id)){S.eggs.push(id);save();refresh();toast('🥚 Uovo trovato! ('+S.eggs.length+'/'+EGGTOT+')','EGG{'+id+'}','y');if(S.eggs.length===EGGTOT)setTimeout(()=>toast('🐰 CACCIATORE DI UOVA','Le hai trovate tutte. Rispetto.','y'),800);}else toast('🥚 Già trovato','Questo uovo ce l\'hai già.','y');eggList();}
+function eggInput(raw){
+  const m=raw.trim().match(/^(?:EGG\{)?([a-z_]+)\}?$/i);const id=m?m[1].toLowerCase():'';
+  if(EGGS_FILE.includes(id))egg(id);
+  else if(EGGS_CONSOLE.includes(id))toast('Furbetto','Le uova della console si trovano facendo cose, non scrivendole. 😏','r');
+  else toast('Non è un uovo','Cerca le stringhe EGG{...} nei file del lab. Anche in quelli nascosti.','r');
+}
+function eggList(){const l=$('#egglist');if(!l)return;l.innerHTML=EGGS_FILE.concat(EGGS_CONSOLE).map(e=>{const f=S.eggs.includes(e);return '<span class="egg'+(f?' f':'')+'">'+(f?'EGG{'+e+'}':'🥚 ???')+'</span>';}).join('');}
+
+/* logo cliccato 7 volte */
+let lc=0,lt=0;$('#logo').onclick=()=>{const n=Date.now();lc=(n-lt<800)?lc+1:1;lt=n;if(lc===7){lc=0;document.body.classList.toggle('hack');egg('hackerman');}};
+/* konami */
+const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let kp=0;
+document.addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;kp=(k===KON[kp])?kp+1:(k===KON[0]?1:0);if(kp===KON.length){kp=0;matrix(6000);if(S.N)egg('konami');}});
+/* pioggia matrix */
+function matrix(ms){
+  const c=$('#matrix'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;c.style.display='block';
+  const cols=Math.floor(c.width/16),y=Array(cols).fill(0);const ch='01アイウエオカキクケコサシスセソ$#{}<>/\\|';
+  const t=setInterval(()=>{x.fillStyle='rgba(0,0,0,.08)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#00ff88';x.font='15px monospace';
+    y.forEach((v,i)=>{x.fillText(ch[Math.floor(Math.random()*ch.length)],i*16,v*16);y[i]=(v*16>c.height&&Math.random()>.975)?0:v+1;});},45);
+  setTimeout(()=>{clearInterval(t);c.style.display='none';x.clearRect(0,0,c.width,c.height);},ms);
+}
+/* console del browser */
+try{console.log('%cSOC//ITS','font-size:40px;color:#ff6a00;font-weight:bold');console.log('%cHai aperto gli strumenti per sviluppatori. Curioso/a: ottimo segno.\nMa le risposte non sono qui dentro in chiaro: stanno nella tua VM. 😉','color:#00ff88;font-size:14px');}catch(e){}
+
+/* ---------- consegna ---------- */
+function riepilogo(){
+  const rows=QK.map(x=>{const m=document.getElementById(x[0]);const t=m.querySelector('h2').textContent;const n=x[1].filter(k=>S.ok[k]).length;
+    return '<tr><td>'+t+'</td><td>'+n+' / '+x[1].length+'</td><td>'+(n===x[1].length?'<span style="color:var(--g)">✔</span>':'<span style="color:var(--r)">—</span>')+'</td></tr>';}).join('');
+  const fatte=QK.filter(x=>mdone(x[0])).length;
+  const fin=codice('FINALE:'+fatte+':'+S.eggs.length,S.N);
+  $('#riep').innerHTML='<p>Agente <b>'+S.nome+'</b> · registro n. <b>'+S.N+'</b> · '+new Date().toLocaleString('it-IT')+'</p>'+
+   '<table class="rt"><tr><th>Missione</th><th>Risposte</th><th></th></tr>'+rows+'</table>'+
+   '<p style="margin-top:.6rem">Missioni completate: <b>'+fatte+' / '+QK.length+'</b> · Uova: <b>'+S.eggs.length+' / '+EGGTOT+'</b> · Indizi usati: '+S.hints+'</p>'+
+   '<div class="final">CODICE FINALE: SOA-L02b-'+S.N+'-'+fin.toUpperCase()+'</div>';
+}
+$('#reset').onclick=()=>{if(confirm('Sicuro? Cancello i progressi salvati in questo browser per il numero '+S.N+'.')){try{localStorage.removeItem(KEY(S.N));localStorage.removeItem('soa-l02b-last');}catch(e){}location.reload();}};
+
+/* ---------- tour guidato ---------- */
+const TOUR=[
+ {s:null,h:'Benvenuto/a al SOC Lab',t:'Questa console ti guida passo passo nel tuo primo turno su Linux, come un analista SOC. Facciamo un giro di un minuto: ti mostro dove sono le cose.'},
+ {s:'#sidebar',h:'Le missioni',t:'Qui ci sono le missioni, dalla 0 all\'epilogo. Falle in ordine: ognuna usa quello che hai imparato prima. Le 8 e 9 sono extra. Quando completi una missione compare la ✔ verde.'},
+ {s:'#m1 .grid2',go:'m1',h:'Cosa e perché',t:'Ogni missione inizia così: <b>COSA</b> devi fare e <b>PERCHÉ</b> un professionista della sicurezza lo fa davvero. Non saltarli: sono la parte che resta.'},
+ {s:'#m1 .come',go:'m1',h:'Come si fa',t:'I passi numerati ti dicono esattamente cosa scrivere nel terminale. Ogni comando ha sotto la spiegazione di cosa fa.'},
+ {s:'#m1 .cmd',go:'m1',h:'Il tasto copia',t:'<b>copia</b> mette il comando negli appunti. Nel terminale si incolla con <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>. Consiglio da hacker: ogni tanto scrivili a mano, si imparano prima.'},
+ {s:'#m1 .trap',go:'m1',h:'Le trappole',t:'Gli errori tipici, così li eviti. Chi li legge risparmia tempo (e figuracce).'},
+ {s:'#m1 .ans',go:'m1',h:'Le risposte',t:'Qui scrivi quello che trovi nella tua VM e premi <b>Verifica</b>. Verde = giusto. Le risposte sono diverse per ogni studente: copiare non serve.'},
+ {s:'#m1 .hintbtn',go:'m1',h:'Indizio',t:'Bloccato? Premi qui. Nessuna penalità.'},
+ {s:'header .prog',h:'Avanzamento',t:'La barra mostra quante risposte hai trovato.'},
+ {s:'#eggsTop',h:'Uova di Pasqua 🥚',t:'Nel lab e in questa console sono nascoste delle uova. Alcune si trovano leggendo i file, altre... facendo cose strane qui. Gli hacker sono curiosi.'},
+ {s:'nav li[data-t="consegna"]',h:'La consegna',t:'Alla fine vai qui: c\'è il riepilogo con il codice finale da fotografare e caricare sulla FAD.'},
+ {s:null,go:'tutorial',h:'Tutto chiaro?',t:'Ora prova i controlli nella pagina "Come funziona la console" (copia un comando, scrivi pinguino) e poi inizia dalla <b>missione 0</b>. Puoi rifare questo tour con il tasto <b>?</b> in alto.'}
+];
+let ti=0;
+function tourStart(){ti=0;$('#tour').classList.remove('hidden');tourShow();}
+function tourEnd(){$('#tour').classList.add('hidden');S.tour=true;save();show('tutorial');}
+function tourShow(){
+  const st=TOUR[ti];if(st.go)show(st.go);
+  $('#tiptxt').innerHTML='<h4>'+st.h+'</h4><p>'+st.t+'</p>';$('#tstep').textContent=(ti+1)+' / '+TOUR.length;
+  $('#tnext').textContent=ti===TOUR.length-1?'iniziamo ▶':'avanti →';$('#tprev').style.visibility=ti?'visible':'hidden';
+  const spot=$('#spot'),tip=$('#tip');
+  setTimeout(()=>{
+    const el=st.s?document.querySelector(st.s):null;
+    if(el){el.scrollIntoView({block:'center'});
+      setTimeout(()=>{const r=el.getBoundingClientRect();const pad=6;
+        spot.style.display='block';spot.style.left=(r.left-pad)+'px';spot.style.top=(r.top-pad)+'px';spot.style.width=(r.width+2*pad)+'px';spot.style.height=(r.height+2*pad)+'px';
+        const tw=Math.min(380,innerWidth*.9);let x=r.right+16,y=r.top;
+        if(x+tw>innerWidth-10){x=Math.max(10,Math.min(r.left,innerWidth-tw-10));y=r.bottom+14;}
+        if(y+200>innerHeight)y=Math.max(10,r.top-210);
+        tip.style.left=x+'px';tip.style.top=y+'px';},250);
+    }else{spot.style.display='block';spot.style.left=(innerWidth/2)+'px';spot.style.top=(innerHeight/2)+'px';spot.style.width='0px';spot.style.height='0px';
+      tip.style.left=Math.max(10,innerWidth/2-190)+'px';tip.style.top=Math.max(10,innerHeight/2-110)+'px';}
+  },60);
+}
+$('#tnext').onclick=()=>{if(ti<TOUR.length-1){ti++;tourShow();}else tourEnd();};
+$('#tprev').onclick=()=>{if(ti>0){ti--;tourShow();}};
+$('#tskip').onclick=tourEnd;
+$('#tourbtn').onclick=tourStart;$('#tour2').onclick=tourStart;
+
+/* ---------- avvio ---------- */
+$('#lgo').onclick=enter;$('#lnum').addEventListener('keydown',e=>{if(e.key==='Enter')enter();});
+try{const last=localStorage.getItem('soa-l02b-last');if(last){const st=load(last);if(st&&st.nome){S=st;A=attese(S.N);start();}}}catch(e){}
+})();
+</script>
+</body></html>
