@@ -2,4 +2,17 @@ I already know what are HTTP and DNS.
     HTTP = Hypertext Transfer Protocol
     DNS = Domain Name System
 
-Need to reasearch: DHCP and FTP more closely.
+
+# Need to reasearch: 
+# DHCP, FTP, ICMPv4, ICMPv6 more closely.
+# Network Access: ARP
+# ISO types: ACSE ROSE TRSE SESE
+## Transport ISO: TP0 TP1 TP2 TP3 TP4
+## Internet ISO: CONP/CMNS, CLNP/CLNS
+# Application AppleTalk: AFP
+## Transport AppleTalk: ATP AEP NBP RTMP
+## Internet AppleTalk: AARP
+# Application Novell Netware: NDS
+## Transport: SPX
+## Internet: IPX
+
