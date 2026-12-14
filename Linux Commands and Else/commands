@@ -10,3 +10,4 @@ uname -r = print the operating system version.
     second part minor release
     third part patch [ to fix ]
         (there are more stable releases !hint)
+echo $SHELL = displays the file path of your default SHELL
