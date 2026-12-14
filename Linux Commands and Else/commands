@@ -1,2 +1,4 @@
 lscpu | less = cpu informations 
 free -h = amount of free/used memory in the system
+sudo apt install util-linux-extra = a useful package
+lsmem = like CPU with a different output
