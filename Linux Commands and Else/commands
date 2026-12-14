@@ -11,3 +11,4 @@ uname -r = print the operating system version.
     third part patch [ to fix ]
         (there are more stable releases !hint)
 echo $SHELL = displays the file path of your default SHELL
+lsblk = list block devices (e.g. hard disk, SSDs, USB sticks etc.)
