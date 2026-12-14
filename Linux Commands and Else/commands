@@ -1,0 +1,2 @@
+lscpu | less = cpu informations 
+free -h = amount of free/used memory in the system
