@@ -4,7 +4,7 @@ I already know what are HTTP and DNS.
 
 
 # Need to reasearch: 
-# DHCP, FTP, ICMPv4, ICMPv6 more closely.
+# DHCP, FTP, ICMP more closely.
 # Network Access: ARP
 # ISO types: ACSE ROSE TRSE SESE
 ## Transport ISO: TP0 TP1 TP2 TP3 TP4
@@ -16,3 +16,19 @@ I already know what are HTTP and DNS.
 ## Transport: SPX
 ## Internet: IPX
 
+### In addition:
+# DNS
+# SLAAC
+# SMTP
+# POP3
+# IMAP
+# FTP
+# SFTP
+# TFTP
+# REST
+# UDP
+# NAT
+# ICMPv4/v6/v6 ND
+# OSPF
+# EIGRP
+# BGP
