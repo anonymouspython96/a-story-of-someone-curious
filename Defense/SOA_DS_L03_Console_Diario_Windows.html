@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOC//ITS · Console Il diario di Windows · SOA Defensive Security L03</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>:root{--o:#ff6a00;--bg:#080808;--s:#101010;--s2:#161616;--t:#e8e8e8;--m:#8a8a8a;--g:#00ff88;--r:#ff3b5c;--y:#ffd23f;--line:rgba(255,106,0,.22);
+--fm:'Share Tech Mono',monospace;--ft:'Barlow Condensed',sans-serif;--fb:'Barlow',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--t);font-family:var(--fb);font-size:16px;line-height:1.5;overflow:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.05) 2px,rgba(0,0,0,.05) 4px);z-index:50}
+.o{color:var(--o)}code,kbd{font-family:var(--fm)}
+code{background:#0d0d0d;color:var(--g);padding:0 .3em;border-radius:3px;font-size:.92em}
+kbd{background:#222;border:1px solid #555;border-bottom-width:2px;border-radius:3px;padding:0 .35em;font-size:.85em;color:#fff}
+.hidden{display:none!important}
+button{font-family:var(--fm);cursor:pointer;border:1px solid var(--o);background:transparent;color:var(--o);padding:.35em .8em;border-radius:4px;font-size:.9em;transition:.15s}
+button:hover{background:var(--o);color:#000;box-shadow:0 0 14px rgba(255,106,0,.5)}
+button.big{font-size:1.05em;padding:.5em 1.1em}
+input{font-family:var(--fm);background:#0d0d0d;border:1px solid #333;color:var(--g);padding:.45em .6em;border-radius:4px;font-size:1em;outline:none;min-width:0}
+input:focus{border-color:var(--o);box-shadow:0 0 10px rgba(255,106,0,.3)}
+.screen{position:fixed;inset:0}
+#matrix{position:fixed;inset:0;z-index:90;pointer-events:none;display:none}
+/* login */
+#login{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#1a0d00,#080808 70%)}
+.lbox{width:min(560px,92vw);display:flex;flex-direction:column;gap:.5rem;background:var(--s);border:1px solid var(--line);border-radius:8px;padding:1.6rem;box-shadow:0 0 40px rgba(255,106,0,.15)}
+.ascii{font-family:var(--fm);color:var(--o);font-size:clamp(.45rem,1.5vw,.8rem);line-height:1.15;text-shadow:0 0 10px rgba(255,106,0,.6)}
+.lbox h1{font-family:var(--ft);font-size:2.2rem;line-height:1}
+.lbox .sub{color:var(--m);font-family:var(--fm);font-size:.85rem;margin-bottom:.6rem}
+.lbox label{font-family:var(--fm);font-size:.8rem;color:var(--m);margin-top:.3rem}
+.lbox #lgo{margin-top:.8rem;font-size:1.1rem;padding:.6em}
+.small{font-size:.8rem;color:var(--m)}
+/* app */
+#app{display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:1rem;padding:.5rem 1rem;border-bottom:1px solid var(--line);background:var(--s);flex-wrap:wrap}
+.logo{font-family:var(--ft);font-weight:800;font-size:1.5rem;cursor:pointer;user-select:none;text-shadow:0 0 14px rgba(255,106,0,.4)}
+.prog{flex:1;display:flex;align-items:center;gap:.6rem;min-width:140px}
+.bar{flex:1;height:8px;background:#1d1d1d;border-radius:4px;overflow:hidden}
+#pbar{height:100%;width:0;background:linear-gradient(90deg,var(--o),var(--g));transition:width .5s}
+#ptxt,.eggs,.agent{font-family:var(--fm);font-size:.9rem}
+.agent{color:var(--g)}
+.tourbtn{border-radius:50%;width:2rem;height:2rem;padding:0}
+.body{flex:1;display:flex;min-height:0}
+nav{width:270px;border-right:1px solid var(--line);overflow-y:auto;background:#0b0b0b}
+nav ul{list-style:none;padding:.5rem}
+nav li{display:flex;gap:.5rem;align-items:center;padding:.45rem .6rem;border-radius:5px;cursor:pointer;font-size:.95rem;border:1px solid transparent}
+nav li:hover{background:var(--s2)}
+nav li.act{border-color:var(--o);background:rgba(255,106,0,.08)}
+nav li .nn{font-family:var(--fm);color:var(--o);width:1.4rem;text-align:center}
+nav li .ck{width:1.2rem;text-align:center;color:var(--m)}
+nav li.done .ck{color:var(--g)}
+main{flex:1;overflow-y:auto;padding:1.2rem clamp(.8rem,2.5vw,2rem) 4rem;scroll-behavior:smooth}
+.mission{display:none;max-width:980px;margin:0 auto;animation:fade .3s}
+.mission.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.mh{margin-bottom:.4rem}
+.mnum{font-family:var(--fm);color:var(--o);letter-spacing:.2em;font-size:.8rem}
+.mh h2{font-family:var(--ft);font-size:clamp(1.7rem,3.5vw,2.5rem);line-height:1.05}
+.meme{font-family:var(--fm);color:var(--g);border-left:3px solid var(--g);background:rgba(0,255,136,.05);padding:.45rem .8rem;margin:.5rem 0 1rem;font-size:.9rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.box{background:var(--s);border:1px solid var(--line);border-radius:7px;padding:.9rem 1rem;margin-bottom:.8rem}
+.box h3{font-family:var(--ft);font-size:1.2rem;color:var(--o);margin-bottom:.35rem;letter-spacing:.03em}
+.box.perche{border-color:rgba(0,255,136,.25)}.box.perche h3{color:var(--g)}
+.box.trap{border-color:rgba(255,59,92,.35)}.box.trap h3{color:var(--r)}
+.box.ans{border-color:var(--o);box-shadow:0 0 18px rgba(255,106,0,.15)}
+.step{display:flex;gap:.8rem;margin:.8rem 0}
+.sn{flex:0 0 2rem;height:2rem;border-radius:50%;background:var(--o);color:#000;font-family:var(--fm);font-weight:bold;display:flex;align-items:center;justify-content:center}
+.sb{flex:1;min-width:0}
+.sb h4{font-family:var(--ft);font-size:1.15rem;margin-bottom:.2rem}
+.cmd{display:flex;align-items:stretch;background:#0b0b0b;border:1px solid #2a2a2a;border-left:3px solid var(--g);border-radius:4px;margin:.35rem 0 .1rem;overflow:hidden}
+.cmd code{flex:1;background:none;padding:.5em .7em;font-size:.98rem;overflow-x:auto;white-space:pre}
+.cmd code::before{content:"$ ";color:var(--o)}
+.cmd .cp{border:none;border-left:1px solid #2a2a2a;border-radius:0;font-size:.8rem}
+.cmd .cp.ok{background:var(--g);color:#000}
+.cw{font-size:.92rem;color:#bdbdbd;margin:.1rem 0 .5rem .2rem}
+.out{font-family:var(--fm);font-size:.85rem;background:#050505;color:#9a9a9a;border:1px dashed #333;border-radius:4px;padding:.5em .7em;margin:.35rem 0;white-space:pre-wrap}
+.q{margin:.6rem 0}
+.q label{display:block;margin-bottom:.25rem}
+.qi{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.qi input{flex:1;min-width:160px}
+.q.ok input{border-color:var(--g);background:rgba(0,255,136,.06)}
+.q.ko input{border-color:var(--r);animation:shake .3s}
+.st{font-family:var(--fm);font-size:.9rem}
+.q.ok .st{color:var(--g)}.q.ko .st{color:var(--r)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.hintbtn{margin-top:.4rem;border-color:var(--y);color:var(--y)}
+.hintbtn:hover{background:var(--y)}
+.hint{display:none;margin-top:.5rem;padding:.6rem .8rem;border:1px dashed var(--y);border-radius:5px;color:#f3e7b3}
+.hint.show{display:block}
+.eggh{border:1px solid rgba(255,106,0,.25);border-radius:6px;padding:.6rem .8rem;margin:.6rem 0;background:rgba(255,255,255,.02)}
+.eggh h4{margin:0 0 .3rem;color:var(--o)}
+.navm{display:flex;justify-content:space-between;margin-top:1rem}
+ul.rl{padding-left:1.1rem}
+.egglist{display:flex;flex-wrap:wrap;gap:.5rem}
+.egg{font-family:var(--fm);padding:.35em .7em;border-radius:20px;border:1px solid #333;color:#555}
+.egg.f{border-color:var(--y);color:var(--y);box-shadow:0 0 10px rgba(255,210,63,.3)}
+table.rt{width:100%;border-collapse:collapse;font-size:.95rem}
+table.rt td,table.rt th{border:1px solid #2a2a2a;padding:.35em .6em;text-align:left}
+table.rt th{color:var(--o);font-family:var(--ft);font-size:1.05rem}
+.final{font-family:var(--fm);font-size:1.6rem;color:var(--g);text-shadow:0 0 12px rgba(0,255,136,.6);margin:.6rem 0}
+/* tour */
+#tour{position:fixed;inset:0;z-index:80}
+#spot{position:fixed;border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.78),0 0 0 3px var(--o),0 0 30px rgba(255,106,0,.7);transition:all .35s;pointer-events:none}
+#tip{position:fixed;width:min(380px,90vw);background:var(--s2);border:1px solid var(--o);border-radius:8px;padding:1rem;box-shadow:0 10px 40px #000;transition:all .35s}
+#tiptxt h4{font-family:var(--ft);font-size:1.3rem;color:var(--o);margin-bottom:.3rem}
+.tipnav{display:flex;gap:.4rem;align-items:center;margin-top:.8rem}
+#tstep{font-family:var(--fm);color:var(--m);font-size:.8rem;flex:1;text-align:center}
+/* toasts */
+#toasts{position:fixed;right:1rem;bottom:1rem;z-index:95;display:flex;flex-direction:column;gap:.5rem;align-items:flex-end}
+.toast{background:var(--s2);border:1px solid var(--o);border-left:4px solid var(--o);border-radius:6px;padding:.6rem .9rem;max-width:360px;box-shadow:0 6px 24px #000;animation:tin .3s;font-size:.95rem}
+.toast.g{border-color:var(--g)}.toast.r{border-color:var(--r)}.toast.y{border-color:var(--y)}
+.toast b{font-family:var(--ft);font-size:1.1rem;display:block}
+@keyframes tin{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+body.hack{--o:#00ff88;--line:rgba(0,255,136,.25)}
+body.quake{animation:quake .5s 3}
+@keyframes quake{0%,100%{transform:none}20%{transform:translate(-8px,4px) rotate(-1deg)}40%{transform:translate(8px,-4px) rotate(1deg)}60%{transform:translate(-6px,-2px)}80%{transform:translate(6px,2px)}}
+/* stretto: finestra affiancata al terminale */
+@media (max-width:900px){
+ .body{flex-direction:column}
+ nav{width:auto;border-right:none;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden}
+ nav ul{display:flex;gap:.3rem;padding:.4rem;white-space:nowrap}
+ nav li{font-size:0;padding:.35rem .5rem;gap:.25rem}
+ nav li .nn,nav li .ck{font-size:.9rem;width:auto}
+ .grid2{grid-template-columns:1fr}
+ header{gap:.5rem}.agent{display:none}
+}
+.xtra{font-family:var(--fm);font-size:.65rem;color:var(--y);border:1px solid var(--y);border-radius:3px;padding:0 .3em;margin-left:.3em}
+table.mt{width:100%;border-collapse:collapse;font-size:.9rem;margin:.4rem 0}table.mt td,table.mt th{border:1px solid #2a2a2a;padding:.3em .55em;text-align:left;vertical-align:top}table.mt th{color:var(--o);font-family:var(--ft);font-size:1rem;background:#0d0d0d}table.mt code{white-space:nowrap}</style></head><body>
+<canvas id="matrix"></canvas>
+<div id="login" class="screen">
+ <div class="lbox">
+  <pre class="ascii">  ____   ___   ____   __  ___ _____ ____
+ / ___| / _ \ / ___| / / |_ _|_   _/ ___|
+ \___ \| | | | |    / /   | |  | | \___ \
+  ___) | |_| | |___/ /    | |  | |  ___) |
+ |____/ \___/ \____/_/   |___| |_| |____/</pre>
+  <h1>Console <span class="o">Il diario di Windows</span></h1>
+  <p class="sub">Incidente alla segreteria · SOA Defensive Security · Lab L03</p>
+  <label>Nome e cognome</label><input id="lname" placeholder="Mario Rossi" autocomplete="off">
+  <label>Numero di registro (1-30)</label><input id="lnum" placeholder="es. 7" inputmode="numeric" autocomplete="off">
+  <button id="lgo">INIZIA IL TURNO ▶</button>
+  <p class="small">Il numero deve essere lo stesso che darai allo script <code>lab_win_log.sh</code>. I progressi restano salvati in questo browser.</p>
+ </div>
+</div>
+
+<div id="app" class="screen hidden">
+ <header>
+  <div class="logo" id="logo" title="...">SOC<span class="o">//</span>ITS</div>
+  <div class="prog"><div class="bar"><div id="pbar"></div></div><span id="ptxt">0%</span></div>
+  <div class="eggs" id="eggsTop" title="Uova trovate">🥚 <span id="ecount">0</span>/9</div>
+  <button class="tourbtn" id="tourbtn" title="Tour della console">?</button>
+  <div class="agent" id="agent">agente</div>
+ </header>
+ <div class="body">
+  <nav id="sidebar"><ul>
+<li data-t="tutorial"><span class="ck">★</span><span class="nn">T</span> Come funziona la console</li>
+<li data-t="m0"><span class="ck">○</span><span class="nn">0</span> Avvia il lab</li>
+<li data-t="m1"><span class="ck">○</span><span class="nn">1</span> Il file che non si legge</li>
+<li data-t="m2"><span class="ck">○</span><span class="nn">2</span> Il registro della segreteria</li>
+<li data-t="m3"><span class="ck">○</span><span class="nn">3</span> Qualcuno bussa</li>
+<li data-t="m4"><span class="ck">○</span><span class="nn">4</span> Dentro.</li>
+<li data-t="m5"><span class="ck">○</span><span class="nn">5</span> Le mani sulla tastiera</li>
+<li data-t="m6"><span class="ck">○</span><span class="nn">6</span> L'utente fantasma</li>
+<li data-t="m7"><span class="ck">○</span><span class="nn">7</span> Il servizio</li>
+<li data-t="m8"><span class="ck">○</span><span class="nn">8</span> Il buco nel registro</li>
+<li data-t="m9"><span class="ck">○</span><span class="nn">9</span> Chainsaw <span class="xtra">extra</span></li>
+<li data-t="m10"><span class="ck">○</span><span class="nn">10</span> BOSS · Il ticket</li>
+<li data-t="m11"><span class="ck">○</span><span class="nn">11</span> Falso allarme? <span class="xtra">extra</span></li>
+<li data-t="uova"><span class="ck">🥚</span><span class="nn">+</span> Uova di Pasqua</li>
+<li data-t="consegna"><span class="ck">📤</span><span class="nn">✓</span> Consegna</li>
+</ul></nav>
+  <main id="main">
+   <section class="mission" id="tutorial">
+    <div class="mh"><span class="mnum">PRIMA DI TUTTO</span><h2>🎓 Come funziona la console</h2></div>
+    <p class="meme">Non è un videogioco. Però un po' sì. E stavolta i cattivi sono veri (quasi).</p>
+    <div class="box"><h3>Cosa trovi qui</h3><p>Questa console ti guida in <b>12 missioni</b> (dalla 0 alla 11) dentro un incidente vero-simile: stanotte qualcuno è entrato nel server della segreteria dell'ITS. Tu hai i suoi <b>registri di Windows</b> e una VM Linux. Ogni missione ti dice <b>cosa</b> fare, <b>perché</b> si fa nel mondo reale e <b>come</b> farlo, con i comandi pronti da copiare. Le risposte le trovi solo <b>nella tua VM</b>: sono diverse per ogni studente.</p><p style="margin-top:.5em"><b class="o">Percorso:</b> le missioni <b>0-8</b> e il <b>BOSS 10</b> sono per tutti. Le missioni <b>9 e 11</b> sono <b>extra</b>: falle se ti avanza tempo, oppure a casa. Se sei bloccato più di 10 minuti: prima l'indizio, poi il vicino, poi il docente.</p>
+    <p style="margin-top:.6em"><button id="tour2" class="big">▶ Fai il tour guidato (1 minuto)</button></p></div>
+    <div class="box come"><h3>🧪 Prova i controlli qui</h3>
+     <div class="step"><div class="sn">1</div><div class="sb"><h4>Copia un comando</h4>
+      <div class="cmd"><code>echo "Ciao, sono nel terminale"</code><button class="cp">copia</button></div>
+      <p class="cw">Premi <b>copia</b>, poi nel terminale incolla con <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> (nel terminale <kbd>Ctrl</kbd>+<kbd>V</kbd> da solo non funziona!) e premi <kbd>Invio</kbd>.</p></div></div>
+     <div class="step"><div class="sn">2</div><div class="sb"><h4>Rispondi e verifica</h4>
+      <div class="q" data-k="demo"><label>Scrivi <b>pinguino</b> e premi Verifica (o Invio)</label><div class="qi"><input type="text" placeholder="pinguino" spellcheck="false"><button class="vf">Verifica</button><span class="st"></span></div></div>
+      <p class="cw">Verde = giusto. Rosso = riprova. Non ci sono penalità per i tentativi.</p></div></div>
+     <div class="step"><div class="sn">3</div><div class="sb"><h4>Le regole del SOC Lab</h4>
+      <ul class="rl"><li>Si lavora solo nella <b>tua</b> VM e solo dentro <code>~/lab/winlog</code>.</li><li>Gli orari nei log sono in <b>UTC</b> (la Z finale): rispondi con l'ora come la leggi nel file.</li><li>Le missioni si fanno <b>in ordine</b>: alcune usano le variabili <code>$IP</code> e <code>$U</code> create prima. Se chiudi il terminale, le devi ricreare.</li><li>Persone, server e IP dell'incidente sono <b>inventati</b>. I file in <code>campioni/</code> invece sono registri <b>reali</b>.</li></ul></div></div>
+    </div>
+    <div class="navm"><span></span><button class="next">inizia: missione 0 →</button></div>
+   </section>
+<section class="mission" id="m0" data-n="0"><div class="mh"><span class="mnum">MISSIONE 0</span><h2>🚀 Avvia il lab</h2></div><p class="meme">Ogni analista ha la sua cassetta degli attrezzi. Oggi riempiamo la tua.</p><div class="grid2"><div class="box cosa"><h3>🎯 COSA fai</h3><p>Installare due strumenti per i registri di Windows, creare il lab con il tuo numero di registro e leggere il LEGGIMI.</p></div><div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p>I registri di Windows sono file <b>binari</b> (<code>.evtx</code>): con Linux non si aprono con <code>cat</code>. Servono strumenti che li sappiano leggere: il lab ti dà <b>evtx_dump</b> (basato sulla libreria python-evtx, già inclusa) che li converte in testo XML; in più installi <b>Chainsaw</b>, uno strumento usato davvero nei SOC per cercare velocemente dentro centinaia di file .evtx.</p></div></div><div class="box come"><h3>🛠️ COME si fa</h3><div class="step"><div class="sn">1</div><div class="sb"><h4>Installa gli strumenti</h4><div class="cmd"><code>sudo apt update</code><button class="cp" title="copia">copia</button></div><p class="cw">aggiorna l'elenco dei programmi disponibili (password del tuo utente: mentre la scrivi non compare niente, è normale)</p><div class="cmd"><code>sudo apt install -y chainsaw</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>chainsaw</b> serve solo per la missione extra 9: se l'installazione si blocca o dà errore, <b>vai avanti lo stesso</b>. Non serve installare python3-evtx: la libreria è già dentro il lab</p></div></div><div class="step"><div class="sn">2</div><div class="sb"><h4>Scarica lo script dalla FAD</h4><p>Sulla FAD, lezione L03, scarica <code>lab_win_log.sh</code>. Finisce nella cartella <b>Scaricati</b> (o <b>Downloads</b> se la VM è in inglese).</p><div class="cmd"><code>cd ~/Scaricati 2&gt;/dev/null || cd ~/Downloads</code><button class="cp" title="copia">copia</button></div><p class="cw">entra nella cartella dei download, qualunque sia il suo nome</p><div class="cmd"><code>ls -l lab_win_log.sh</code><button class="cp" title="copia">copia</button></div><p class="cw">deve comparire il file. Se dice <i>No such file</i>: non sei nella cartella giusta o il download non è finito</p></div></div><div class="step"><div class="sn">3</div><div class="sb"><h4>Crea il lab</h4><div class="cmd"><code>bash lab_win_log.sh</code><button class="cp" title="copia">copia</button></div><p class="cw">ti chiede il <b>numero di registro</b> (lo stesso che hai scritto per entrare in questa console) e conferma con <b>s</b>. Crea la cartella <code>~/lab/winlog</code></p></div></div><div class="step"><div class="sn">4</div><div class="sb"><h4>Controlla gli strumenti</h4><div class="cmd"><code>bash ~/lab/winlog/controlla.sh</code><button class="cp" title="copia">copia</button></div><p class="cw">nella parte <b>MISSIONE 0</b> devono esserci due ✔ verdi e un <b>CODICE K0</b> (chainsaw può mancare: è solo un avviso): è una risposta. La parte BOSS per ora è rossa: è normale, la farai alla fine</p></div></div><div class="step"><div class="sn">5</div><div class="sb"><h4>Leggi il LEGGIMI</h4><div class="cmd"><code>less ~/lab/winlog/LEGGIMI.txt</code><button class="cp" title="copia">copia</button></div><p class="cw">frecce o spazio per scorrere, <kbd>q</kbd> per uscire. In alto c'è il tuo <b>codice agente</b> e la storia dell'incidente</p></div></div></div><div class="box trap"><h3>⚠️ Trappola</h3><p>Il pacchetto <code>python3-evtx</code> di Kali oggi è <b>incompleto</b>: si installa, ma poi la libreria non si carica (manca un modulo) e anche il comando di sistema <code>evtx_dump</code> dà errore. Per questo il lab ha il suo strumento con la libreria inclusa: usa sempre <code>~/lab/winlog/strumenti/evtx_dump</code>, che funziona sia su Kali sia su Parrot senza installare niente.</p></div><div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="R1"><label>R1 · Il tuo <b>codice agente</b> (nel LEGGIMI)</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="6 caratteri"><button class="vf">Verifica</button><span class="st"></span></div></div><div class="q" data-k="K0"><label>K0 · Il <b>CODICE K0</b> stampato da controlla.sh</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="6 caratteri"><button class="vf">Verifica</button><span class="st"></span></div></div><button class="hintbtn">💡 Indizio</button><div class="hint">Il codice agente è nelle prime righe del LEGGIMI. Il codice K0 compare solo se le prime due righe della MISSIONE 0 sono ✔: se c'è una ✘, rilancia bash lab_win_log.sh.</div></div><div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div></section>
+<section class="mission" id="m1" data-n="1"><div class="mh"><span class="mnum">MISSIONE 1</span><h2>🧱 Il file che non si legge</h2></div><p class="meme">cat campione_A.evtx: il modo più veloce per far suonare il terminale e riempirlo di geroglifici.</p><div class="grid2"><div class="box cosa"><h3>🎯 COSA fai</h3><p>Aprire quattro registri <b>reali</b> di Windows, verificare con l'impronta (hash) quale è stato manomesso e convertirne uno in XML per leggerlo.</p></div><div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p>In un'indagine i log sono <b>prove</b>. Prima di usarle si controlla che nessuno le abbia modificate: si confronta la loro <b>impronta SHA-256</b> con quella registrata al momento della raccolta. Basta cambiare un solo byte e l'impronta cambia del tutto. Poi, visto che .evtx è binario, lo si <b>converte</b> in un formato leggibile (XML).</p></div></div><div class="box come"><h3>🛠️ COME si fa</h3><div class="step"><div class="sn">1</div><div class="sb"><h4>Guarda i campioni</h4><div class="cmd"><code>cd ~/lab/winlog/campioni</code><button class="cp" title="copia">copia</button></div><div class="cmd"><code>ls -l</code><button class="cp" title="copia">copia</button></div><p class="cw">4 file <code>.evtx</code>, il file delle impronte e la fonte dei campioni</p><div class="cmd"><code>file campione_A.evtx</code><button class="cp" title="copia">copia</button></div><p class="cw">il comando <code>file</code> riconosce il tipo: <i>MS Windows Vista-8.1 Event Log</i>. Non è testo</p></div></div><div class="step"><div class="sn">2</div><div class="sb"><h4>Prova a leggerlo come testo</h4><div class="cmd"><code>head -c 300 campione_A.evtx | cat -v</code><button class="cp" title="copia">copia</button></div><p class="cw">i primi 300 byte: simboli senza senso. <code>cat -v</code> rende visibili i caratteri strani senza far impazzire il terminale</p></div></div><div class="step"><div class="sn">3</div><div class="sb"><h4>Verifica l'integrità</h4><div class="cmd"><code>cat IMPRONTE.sha256</code><button class="cp" title="copia">copia</button></div><p class="cw">le impronte registrate quando i file sono stati raccolti</p><div class="cmd"><code>sha256sum -c IMPRONTE.sha256</code><button class="cp" title="copia">copia</button></div><p class="cw">ricalcola l'impronta di ogni file e la confronta: <b>OK</b> = identico, <b>FAILED</b> = modificato</p></div></div><div class="step"><div class="sn">4</div><div class="sb"><h4>Convertilo in XML</h4><div class="cmd"><code>../strumenti/evtx_dump campione_A.evtx | less</code><button class="cp" title="copia">copia</button></div><p class="cw">ora è leggibile. Ogni evento sta tra <code>&lt;Event&gt;</code> e <code>&lt;/Event&gt;</code>. Esci con <kbd>q</kbd></p><div class="cmd"><code>../strumenti/evtx_dump campione_A.evtx | grep -c &quot;&lt;EventID&quot;</code><button class="cp" title="copia">copia</button></div><p class="cw">quanti eventi ci sono (conta le righe con il tag EventID)</p><div class="cmd"><code>../strumenti/evtx_dump campione_A.evtx | grep -e &quot;&lt;EventID&quot; -e SubjectUserName -e MemberSid -e TargetUserName</code><button class="cp" title="copia">copia</button></div><p class="cw">solo le righe che ci interessano. <b>-e</b> permette di cercare più parole insieme</p></div></div><div class="step"><div class="sn">5</div><div class="sb"><h4>Leggi l'evento</h4><p>È un <b>4732</b>: <i>un membro è stato aggiunto a un gruppo locale</i>. <b>SubjectUserName</b> è chi ha fatto l'azione, <b>TargetUserName</b> il gruppo, <b>MemberSid</b> l'account aggiunto. Il nome dell'account non c'è: c'è solo il suo <b>SID</b>. L'ultimo numero del SID (il <b>RID</b>) dice di chi si tratta:</p><table class='mt'><tr><th>RID (fine del SID)</th><th>Account</th></tr><tr><td>500</td><td>Administrator (l'amministratore integrato)</td></tr><tr><td>501</td><td>Guest (l'ospite integrato, di solito disattivato)</td></tr><tr><td>1000 e oltre</td><td>account creati dalle persone</td></tr><tr><td>S-1-5-18 · S-1-5-19 · S-1-5-20</td><td>SYSTEM · LOCAL SERVICE · NETWORK SERVICE</td></tr></table></div></div></div><div class="box trap"><h3>⚠️ Trappola</h3><p>Il file che risulta <b>FAILED</b> non si usa più come prova: anche se sembra uguale, qualcuno l'ha toccato. In un'indagine vera andrebbe segnalato e messo da parte.</p></div><div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="R2"><label>R2 · Quale file <b>non</b> supera il controllo dell'impronta?</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="campione_?"><button class="vf">Verifica</button><span class="st"></span></div></div><div class="q" data-k="R3"><label>R3 · In campione_A, <b>chi</b> ha aggiunto gli account agli Administrators? (SubjectUserName)</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="nome utente"><button class="vf">Verifica</button><span class="st"></span></div></div><div class="q" data-k="R4"><label>R4 · Il primo account aggiunto ha RID <b>501</b>: <b>quale</b> account è? (usa la tabella)</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="nome account"><button class="vf">Verifica</button><span class="st"></span></div></div><button class="hintbtn">💡 Indizio</button><div class="hint">R2: è la riga che finisce con FAILED. R3: il valore tra i tag di SubjectUserName. R4: guarda la riga 501 della tabella. Aggiungere l'ospite agli amministratori è un trucco classico per nascondere un accesso.</div></div><div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div></section>
+<section class="mission" id="m2" data-n="2"><div class="mh"><span class="mnum">MISSIONE 2</span><h2>📒 Il registro della segreteria</h2></div><p class="meme">Primo comandamento dell'analista: prima di cercare l'ago, conta il pagliaio.</p><div class="grid2"><div class="box cosa"><h3>🎯 COSA fai</h3><p>Aprire l'export del server SRV-SEGRETERIA, leggere un evento intero e fare l'<b>inventario</b>: quanti eventi ci sono di ogni tipo.</p></div><div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p>Con un log mai visto prima il primo passo è sempre lo stesso: quanti eventi ci sono e di che tipo. Un numero fuori scala (per esempio tanti <b>4625</b>, gli accessi falliti) salta all'occhio subito e ti dice da dove cominciare.</p></div></div><div class="box come"><h3>🛠️ COME si fa</h3><div class="step"><div class="sn">1</div><div class="sb"><h4>Guarda i file</h4><div class="cmd"><code>cd ~/lab/winlog/incidente</code><button class="cp" title="copia">copia</button></div><div class="cmd"><code>ls -lh</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>Security.xml</b> (accessi, utenti, processi) e <b>System.xml</b> (servizi, sistema)</p><div class="cmd"><code>wc -l Security.xml System.xml</code><button class="cp" title="copia">copia</button></div><p class="cw">in questi file <b>ogni riga è un evento</b> (così li esporta <code>wevtutil qe ... /f:xml</code>): righe = eventi</p></div></div><div class="step"><div class="sn">2</div><div class="sb"><h4>Leggi un evento intero</h4><div class="cmd"><code>head -n 1 Security.xml</code><button class="cp" title="copia">copia</button></div><p class="cw">una riga lunghissima: è un evento in XML</p><div class="cmd"><code>head -n 1 Security.xml | sed &quot;s/&gt;&lt;/&gt;\n&lt;/g&quot;</code><button class="cp" title="copia">copia</button></div><p class="cw">lo stesso evento con un a capo tra un tag e l'altro: molto più leggibile. <code>sed</code> sostituisce <code>&gt;&lt;</code> con <code>&gt;</code> + a capo + <code>&lt;</code></p><p>Riconosci le parti: <b>TimeCreated SystemTime</b> (quando, in UTC) · <b>EventID</b> (che cosa) · <b>Computer</b> (dove) · <b>EventData</b> con i campi <code>&lt;Data Name='...'&gt;</code> (i dettagli: chi, da dove, come).</p></div></div><div class="step"><div class="sn">3</div><div class="sb"><h4>Conta gli eventi per tipo</h4><div class="cmd"><code>grep -o &quot;&lt;EventID&gt;[0-9]*&quot; Security.xml | sort | uniq -c | sort -rn</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>grep -o</b> stampa solo il pezzo trovato (EventID e numero) · <b>sort</b> mette in fila quelli uguali · <b>uniq -c</b> li conta · <b>sort -rn</b> ordina dal più frequente</p><p>Confronta il risultato con la tabella degli Event ID delle slide: 4624 accesso riuscito · 4625 fallito · 4634 uscita · 4672 privilegi speciali · 4688 nuovo processo · 4720 utente creato · 4732 aggiunto a un gruppo · 1102 registro cancellato.</p></div></div></div><div class="box trap"><h3>⚠️ Trappola</h3><p>Non contare con <code>grep -c 4625 Security.xml</code>: il numero 4625 può comparire anche dentro altri campi (per esempio una porta 54625) e il conteggio viene sbagliato. Cerca sempre il tag intero: <code>"&lt;EventID&gt;4625&lt;"</code>.</p></div><div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="R5"><label>R5 · Quanti eventi <b>4625</b> (accesso fallito) ci sono in Security.xml?</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="numero"><button class="vf">Verifica</button><span class="st"></span></div></div><button class="hintbtn">💡 Indizio</button><div class="hint">È il numero accanto a &lt;EventID&gt;4625 nell'output di uniq -c. Nell'elenco c'è anche un Event ID che Windows non ha: guardalo da vicino, nasconde un uovo.</div></div><div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div></section>
+<section class="mission" id="m3" data-n="3"><div class="mh"><span class="mnum">MISSIONE 3</span><h2>🚪 Qualcuno bussa alla porta</h2></div><p class="meme">Una password sbagliata è un errore. Ventotto in un minuto sono un hobby. Non tuo.</p><div class="grid2"><div class="box cosa"><h3>🎯 COSA fai</h3><p>Analizzare gli eventi <b>4625</b>: da quali indirizzi arrivano, su quale account, quanti sono.</p></div><div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p>Un 4625 da solo è normale (tutti sbagliamo la password). Decine di 4625 in pochi minuti dallo <b>stesso IP esterno</b> verso lo stesso account sono un attacco a <b>forza bruta</b> (brute force, MITRE ATT&amp;CK <b>T1110</b>). I campi chiave sono <b>IpAddress</b> (da dove), <b>TargetUserName</b> (quale account) e <b>LogonType</b> (come).</p></div></div><div class="box come"><h3>🛠️ COME si fa</h3><div class="step"><div class="sn">1</div><div class="sb"><h4>Da dove arrivano i fallimenti</h4><div class="cmd"><code>cd ~/lab/winlog/incidente</code><button class="cp" title="copia">copia</button></div><div class="cmd"><code>grep &quot;&lt;EventID&gt;4625&lt;&quot; Security.xml | grep -o &quot;IpAddress&#x27;&gt;[^&lt;]*&quot; | sort | uniq -c | sort -rn</code><button class="cp" title="copia">copia</button></div><p class="cw">prendi solo i 4625, tira fuori il campo IpAddress e conta. <code>[^&lt;]*</code> vuol dire "tutti i caratteri fino al prossimo &lt;", cioè il valore del campo</p></div></div><div class="step"><div class="sn">2</div><div class="sb"><h4>Quale account vogliono</h4><div class="cmd"><code>grep &quot;&lt;EventID&gt;4625&lt;&quot; Security.xml | grep -o &quot;TargetUserName&#x27;&gt;[^&lt;]*&quot; | sort | uniq -c | sort -rn</code><button class="cp" title="copia">copia</button></div></div></div><div class="step"><div class="sn">3</div><div class="sb"><h4>Salva l'IP in una variabile</h4><div class="cmd"><code>IP=198.51.100.XX</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>sostituisci XX</b> con il numero vero dell'IP che fa più tentativi. Da ora scrivi <code>$IP</code> invece dell'indirizzo</p><div class="cmd"><code>echo $IP</code><button class="cp" title="copia">copia</button></div><p class="cw">controlla. Attenzione: la variabile vale solo in <b>questo</b> terminale. Se lo chiudi, rifai questo passo</p></div></div><div class="step"><div class="sn">4</div><div class="sb"><h4>Conta e guarda il tipo di accesso</h4><div class="cmd"><code>grep &quot;&lt;EventID&gt;4625&lt;&quot; Security.xml | grep -c &quot;$IP&quot;</code><button class="cp" title="copia">copia</button></div><p class="cw">quanti tentativi da quell'IP</p><div class="cmd"><code>grep &quot;&lt;EventID&gt;4625&lt;&quot; Security.xml | grep &quot;$IP&quot; | grep -o &quot;LogonType&#x27;&gt;[0-9]*&quot; | sort | uniq -c</code><button class="cp" title="copia">copia</button></div><p class="cw">LogonType <b>3</b> = accesso dalla rete. Con il desktop remoto (RDP) protetto da NLA i tentativi falliti risultano proprio di tipo 3</p></div></div></div><div class="box trap"><h3>⚠️ Trappola</h3><p>Nell'elenco c'è anche un IP <b>interno</b> (10.10.30.x) con pochi errori: è un collega della segreteria che ha sbagliato la password (lo analizzi nella missione extra 11). L'attacco è quello con <b>tanti</b> tentativi da un IP <b>esterno</b>. Gli IP 198.51.100.x sono indirizzi riservati agli esempi: inventati, non cercarli su Internet.</p></div><div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="R6"><label>R6 · L'<b>IP dell'attaccante</b></label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="198.51.100.?"><button class="vf">Verifica</button><span class="st"></span></div></div><div class="q" data-k="R7"><label>R7 · L'<b>account preso di mira</b> (TargetUserName)</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="nome.cognome"><button class="vf">Verifica</button><span class="st"></span></div></div><div class="q" data-k="R8"><label>R8 · Quanti <b>tentativi falliti</b> da quell'IP?</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="numero"><button class="vf">Verifica</button><span class="st"></span></div></div><button class="hintbtn">💡 Indizio</button><div class="hint">Nella prima classifica di uniq -c l'IP dell'attaccante è in cima, con il numero più alto. Lo stesso numero di tentativi lo trovi accanto all'account preso di mira.</div></div><div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div></section>
+<section class="mission" id="m4" data-n="4"><div class="mh"><span class="mnum">MISSIONE 4</span><h2>🔓 Dentro.</h2></div><p class="meme">4625, 4625, 4625, 4625... 4624. Il suono che nessun analista vuole sentire.</p><div class="grid2"><div class="box cosa"><h3>🎯 COSA fai</h3><p>Scoprire se, dopo tutti quei tentativi, l'attaccante è <b>entrato</b>: cercare un <b>4624</b> dallo stesso IP.</p></div><div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p>È la domanda più importante del triage: <i>ci ha solo provato o è entrato?</i> Se dopo i 4625 c'è un 4624 dallo stesso IP, la password è stata indovinata e l'incidente diventa grave. Il <b>4672</b> subito dopo dice che l'account ha privilegi da amministratore.</p></div></div><div class="box come"><h3>🛠️ COME si fa</h3><div class="step"><div class="sn">1</div><div class="sb"><h4>Cerca l'accesso riuscito</h4><div class="cmd"><code>grep &quot;&lt;EventID&gt;4624&lt;&quot; Security.xml | grep &quot;$IP&quot; | grep -o -e &quot;SystemTime=&#x27;[^&#x27;]*&#x27;&quot; -e &quot;TargetUserName&#x27;&gt;[^&lt;]*&quot; -e &quot;LogonType&#x27;&gt;[0-9]*&quot;</code><button class="cp" title="copia">copia</button></div><p class="cw">4624 dall'IP dell'attaccante: quando, quale account, che tipo di accesso. Se non esce niente, la variabile <code>$IP</code> è vuota: rifai il passo 3 della missione 3</p></div></div><div class="step"><div class="sn">2</div><div class="sb"><h4>Leggi l'orario</h4><pre class="out">SystemTime=&#x27;2026-12-14T09:41:05.1234567Z&#x27;</pre><p>Si legge così: data <b>2026-12-14</b>, <b>T</b> separa data e ora, ora <b>09:41:05</b>, poi le frazioni di secondo, <b>Z</b> = ora UTC. Nella risposta scrivi solo <b>HH:MM:SS</b>.</p></div></div><div class="step"><div class="sn">3</div><div class="sb"><h4>Era un amministratore?</h4><div class="cmd"><code>U=nome.cognome</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>sostituisci</b> con l'account preso di mira (R7). Ti serve anche nelle prossime missioni</p><div class="cmd"><code>grep &quot;&lt;EventID&gt;4672&lt;&quot; Security.xml | grep &quot;$U&quot; | grep -o &quot;SystemTime=&#x27;[^&#x27;]*&#x27;&quot;</code><button class="cp" title="copia">copia</button></div><p class="cw">un 4672 nello stesso secondo dell'accesso: l'account ha privilegi speciali, cioè è amministratore</p></div></div></div><div class="box trap"><h3>⚠️ Trappola</h3><p>I tentativi falliti erano di tipo 3, l'accesso riuscito è di tipo <b>10</b>. Non è una contraddizione: con RDP + NLA la password si controlla prima, "dalla rete" (tipo 3), e solo se è giusta si apre la sessione di desktop remoto (tipo 10).</p></div><div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="R9"><label>R9 · A che <b>ora</b> (UTC) è entrato? (HH:MM:SS)</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="HH:MM:SS"><button class="vf">Verifica</button><span class="st"></span></div></div><div class="q" data-k="R10"><label>R10 · Con quale <b>LogonType</b>?</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="numero"><button class="vf">Verifica</button><span class="st"></span></div></div><button class="hintbtn">💡 Indizio</button><div class="hint">C'è un solo 4624 da quell'IP. L'ora sono le 8 cifre dopo la T, fino al punto.</div></div><div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div></section>
+<section class="mission" id="m5" data-n="5"><div class="mh"><span class="mnum">MISSIONE 5</span><h2>⌨️ Le mani sulla tastiera</h2></div><p class="meme">whoami: la prima domanda di ogni attaccante. E di ogni studente il lunedì mattina.</p><div class="grid2"><div class="box cosa"><h3>🎯 COSA fai</h3><p>Leggere gli eventi <b>4688</b> (nuovo processo) dell'account violato per vedere <b>quali comandi</b> ha lanciato l'attaccante.</p></div><div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p>Il 4688 registra ogni programma avviato. Se l'audit della <b>riga di comando</b> è attivo (lo hai visto nelle slide: non lo è di default!) il campo <b>CommandLine</b> mostra il comando esatto, parametri compresi. È uno degli eventi più preziosi per ricostruire cosa ha fatto un attaccante.</p></div></div><div class="box come"><h3>🛠️ COME si fa</h3><div class="step"><div class="sn">1</div><div class="sb"><h4>I comandi dell'attaccante</h4><div class="cmd"><code>grep &quot;&lt;EventID&gt;4688&lt;&quot; Security.xml | grep &quot;SubjectUserName&#x27;&gt;$U&lt;&quot; | grep -o -e &quot;SystemTime=&#x27;[^&#x27;]*&#x27;&quot; -e &quot;CommandLine&#x27;&gt;[^&lt;]*&quot;</code><button class="cp" title="copia">copia</button></div><p class="cw">tutti i processi avviati dall'account violato, con ora e riga di comando. Se non esce niente: <code>echo $U</code> e rifai il passo 3 della missione 4</p></div></div><div class="step"><div class="sn">2</div><div class="sb"><h4>Traduci i comandi</h4><table class='mt'><tr><th>Comando</th><th>Cosa fa</th><th>Perché lo usa l'attaccante</th></tr><tr><td><code>whoami /all</code></td><td>chi sono e che privilegi ho</td><td>capire dove è entrato</td></tr><tr><td><code>net localgroup administrators</code></td><td>elenca gli amministratori</td><td>ricognizione</td></tr><tr><td><code>net user NOME PASSWORD /add</code></td><td>crea un utente con quella password</td><td>una porta di servizio tutta sua</td></tr><tr><td><code>net localgroup administrators NOME /add</code></td><td>lo rende amministratore</td><td>persistenza con pieni poteri</td></tr><tr><td><code>sc create ...</code></td><td>crea un servizio di Windows</td><td>un programma che riparte a ogni avvio</td></tr><tr><td><code>wevtutil cl Security</code></td><td>cancella il registro Security</td><td>coprire le tracce</td></tr></table></div></div><div class="step"><div class="sn">3</div><div class="sb"><h4>Curiosità: un comando in codice</h4><div class="cmd"><code>grep -o &quot;EncodedCommand [A-Za-z0-9+/=]*&quot; Security.xml</code><button class="cp" title="copia">copia</button></div><p class="cw">ieri sera qualcuno ha lanciato PowerShell con un comando <b>codificato in Base64</b>. Gli attaccanti lo fanno spesso per nascondere i comandi a occhi poco attenti</p><div class="cmd"><code>grep -o &quot;EncodedCommand [A-Za-z0-9+/=]*&quot; Security.xml | cut -d&#x27; &#x27; -f2 | base64 -d | tr -d &#x27;\0&#x27;</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>cut</b> prende solo il codice · <b>base64 -d</b> lo decodifica · <b>tr -d '\0'</b> toglie i caratteri vuoti (PowerShell usa UTF-16). Base64 <b>non</b> è cifratura: chiunque lo legge</p></div></div></div><div class="box trap"><h3>⚠️ Trappola</h3><p>La password del nuovo account compare <b>in chiaro</b> nel log, perché l'attaccante l'ha scritta nella riga di comando. Per questo anche i log sono dati sensibili: vanno protetti e letti solo da chi deve.</p></div><div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="R11"><label>R11 · Quale <b>password</b> ha dato l'attaccante al nuovo account?</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="password"><button class="vf">Verifica</button><span class="st"></span></div></div><button class="hintbtn">💡 Indizio</button><div class="hint">È la parola tra il nome del nuovo utente e /add, nel comando net user. Copiala esattamente, maiuscole e simboli compresi.</div></div><div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div></section>
+<section class="mission" id="m6" data-n="6"><div class="mh"><span class="mnum">MISSIONE 6</span><h2>👻 L'utente fantasma</h2></div><p class="meme">Nessuno in segreteria si chiama così. Nessuno.</p><div class="grid2"><div class="box cosa"><h3>🎯 COSA fai</h3><p>Trovare gli eventi <b>4720</b> (utente creato) e <b>4732</b> (aggiunto a un gruppo) e collegarli tramite il <b>SID</b>.</p></div><div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p>Creare un account e metterlo tra gli amministratori è un modo classico per <b>restare dentro</b> anche se la password rubata viene cambiata (persistenza, ATT&amp;CK <b>T1136</b> e <b>T1098</b>). Nel 4732 il nome dell'account spesso non c'è (<code>MemberName = -</code>): c'è solo il SID, che va confrontato con quello del 4720.</p></div></div><div class="box come"><h3>🛠️ COME si fa</h3><div class="step"><div class="sn">1</div><div class="sb"><h4>Utenti creati e gruppi modificati</h4><div class="cmd"><code>grep -e &quot;&lt;EventID&gt;4720&lt;&quot; -e &quot;&lt;EventID&gt;4732&lt;&quot; Security.xml | grep -o -e &quot;&lt;EventID&gt;[0-9]*&quot; -e &quot;SystemTime=&#x27;[^&#x27;]*&#x27;&quot; -e &quot;TargetUserName&#x27;&gt;[^&lt;]*&quot; -e &quot;TargetSid&#x27;&gt;[^&lt;]*&quot; -e &quot;MemberSid&#x27;&gt;[^&lt;]*&quot; -e &quot;SubjectUserName&#x27;&gt;[^&lt;]*&quot;</code><button class="cp" title="copia">copia</button></div><p class="cw">per ogni evento: tipo, ora, nome (dell'utente nel 4720, del gruppo nel 4732), SID e chi ha fatto l'azione</p></div></div><div class="step"><div class="sn">2</div><div class="sb"><h4>Collega i due eventi</h4><p>Nel <b>4720</b> il SID del nuovo utente è in <b>TargetSid</b>. Nel <b>4732</b> l'account aggiunto è in <b>MemberSid</b>. Se i due SID sono <b>uguali</b>, è lo stesso account. Il <b>RID</b> è l'ultimo numero del SID, dopo l'ultimo trattino.</p><pre class="out">S-1-5-21-1844237615-456351123-789124587-1234
+                                          ^^^^ RID</pre></div></div></div><div class="box trap"><h3>⚠️ Trappola</h3><p>C'è anche un 4732 di <b>ieri sera</b>, fatto da <code>admin.ced</code> sul gruppo <i>Remote Desktop Users</i>. È l'amministratore del CED che lavora (orario, autore e gruppo sono diversi). Non tutto quello che c'è in un log durante un incidente fa parte dell'incidente: guarda sempre ora e autore.</p></div><div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="R12"><label>R12 · Il <b>nome</b> dell'account creato dall'attaccante</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="nome account"><button class="vf">Verifica</button><span class="st"></span></div></div><div class="q" data-k="R13"><label>R13 · Il suo <b>RID</b> (l'ultimo numero del SID)</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="numero"><button class="vf">Verifica</button><span class="st"></span></div></div><button class="hintbtn">💡 Indizio</button><div class="hint">Prendi il 4720: TargetUserName è il nome, l'ultimo numero di TargetSid è il RID. Controlla che lo stesso SID compaia come MemberSid nel 4732 sugli Administrators.</div></div><div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div></section>
+<section class="mission" id="m7" data-n="7"><div class="mh"><span class="mnum">MISSIONE 7</span><h2>⚙️ Il servizio che si avvia da solo</h2></div><p class="meme">ZoomUpdSvc, WinUpdHelper, GoogleUpdaterX... I nomi più rassicuranti sono i più sospetti.</p><div class="grid2"><div class="box cosa"><h3>🎯 COSA fai</h3><p>Cambiare registro: in <b>System.xml</b> trovare gli eventi <b>7045</b> (servizio installato) e capire quale è dell'attaccante.</p></div><div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p>Un servizio di Windows parte da solo a ogni avvio e di solito gira come <b>LocalSystem</b>, l'account più potente della macchina: perfetto per restare dentro (ATT&amp;CK <b>T1543.003</b>). Il 7045 <b>non</b> è nel registro Security ma in <b>System</b>: per trovarlo devi sapere quale canale aprire.</p></div></div><div class="box come"><h3>🛠️ COME si fa</h3><div class="step"><div class="sn">1</div><div class="sb"><h4>I servizi installati</h4><div class="cmd"><code>grep &quot;7045&lt;/EventID&gt;&quot; System.xml | grep -o -e &quot;SystemTime=&#x27;[^&#x27;]*&#x27;&quot; -e &quot;ServiceName&#x27;&gt;[^&lt;]*&quot; -e &quot;ImagePath&#x27;&gt;[^&lt;]*&quot; -e &quot;AccountName&#x27;&gt;[^&lt;]*&quot;</code><button class="cp" title="copia">copia</button></div><p class="cw">nel registro System il tag è <code>&lt;EventID Qualifiers='16384'&gt;7045&lt;/EventID&gt;</code>: per questo cerchiamo la fine del tag, <code>7045&lt;/EventID&gt;</code></p></div></div><div class="step"><div class="sn">2</div><div class="sb"><h4>Quale è dell'attaccante?</h4><p>Confronta l'<b>ora</b> con l'accesso della missione 4. Poi i segnali tipici di un servizio malevolo: un nome che <b>imita</b> un software famoso, l'eseguibile in <code>C:\ProgramData</code> con un <b>nome casuale</b>, l'avvio automatico come LocalSystem. Ritrovi lo stesso comando <code>sc create</code> anche tra i 4688 della missione 5.</p></div></div></div><div class="box trap"><h3>⚠️ Trappola</h3><p>I servizi installati sono due. Uno è di ieri sera e ha un nome... molto italiano. Leggi bene il suo ImagePath.</p></div><div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="R14"><label>R14 · Il <b>nome del file .exe</b> del servizio dell'attaccante (solo il file, senza percorso)</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="??????.exe"><button class="vf">Verifica</button><span class="st"></span></div></div><button class="hintbtn">💡 Indizio</button><div class="hint">È il servizio installato pochi minuti dopo l'accesso. Il file è l'ultima parte di ImagePath, dopo l'ultimo \.</div></div><div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div></section>
+<section class="mission" id="m8" data-n="8"><div class="mh"><span class="mnum">MISSIONE 8</span><h2>🕳️ Il buco nel registro</h2></div><p class="meme">Cancellare i log per non lasciare tracce lascia una traccia. Ironia di Windows.</p><div class="grid2"><div class="box cosa"><h3>🎯 COSA fai</h3><p>Trovare l'evento <b>1102</b> (registro Security cancellato): chi e quando.</p></div><div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p>Cancellare i log è il modo più semplice per coprire le tracce (ATT&amp;CK <b>T1070.001</b>). Ma Windows registra la cancellazione stessa con un 1102. Se gli eventi vengono anche <b>inoltrati</b> a un collettore centrale (come qui, con Windows Event Forwarding), la copia sopravvive alla cancellazione: è il motivo per cui li possiamo leggere tutti.</p></div></div><div class="box come"><h3>🛠️ COME si fa</h3><div class="step"><div class="sn">1</div><div class="sb"><h4>Chi e quando</h4><div class="cmd"><code>grep &quot;&lt;EventID&gt;1102&lt;&quot; Security.xml | grep -o -e &quot;SystemTime=&#x27;[^&#x27;]*&#x27;&quot; -e &quot;&lt;SubjectUserName&gt;[^&lt;]*&quot;</code><button class="cp" title="copia">copia</button></div><p class="cw">attenzione: nel 1102 i dettagli non sono in <code>&lt;Data Name='...'&gt;</code> ma in tag con il loro nome (<code>&lt;SubjectUserName&gt;</code>), dentro <code>&lt;UserData&gt;</code></p></div></div><div class="step"><div class="sn">2</div><div class="sb"><h4>Cosa sarebbe rimasto sul server</h4><div class="cmd"><code>grep -n &quot;&lt;EventID&gt;1102&lt;&quot; Security.xml | cut -d: -f1</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>-n</b> stampa il numero di riga: è la posizione del 1102 nel file</p><div class="cmd"><code>wc -l &lt; Security.xml</code><button class="cp" title="copia">copia</button></div><p class="cw">il totale degli eventi</p><p>Sul server, dopo la cancellazione, sarebbero rimasti solo il 1102 e gli eventi venuti dopo. Tutti quelli prima (brute force, accesso, account creato) sarebbero <b>spariti</b>. Senza l'inoltro al collettore, questa indagine non si poteva fare.</p></div></div></div><div class="box trap"><h3>⚠️ Trappola</h3><p>Il 1102 riguarda solo il registro <b>Security</b>. Se viene cancellato il registro <b>System</b> l'evento è un altro: il <b>104</b>. Lo incontri nella missione extra 9.</p></div><div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="R15"><label>R15 · A che <b>ora</b> (UTC) è stato cancellato il registro Security? (HH:MM:SS)</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="HH:MM:SS"><button class="vf">Verifica</button><span class="st"></span></div></div><button class="hintbtn">💡 Indizio</button><div class="hint">C'è un solo 1102. L'ora è dopo la T, fino al punto.</div></div><div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div></section>
+<section class="mission" id="m9" data-n="9"><div class="mh"><span class="mnum">MISSIONE 9 · EXTRA</span><h2>⛓️ Chainsaw: la motosega dei log</h2></div><p class="meme">Quando i file .evtx sono 3 usi grep. Quando sono 3.000 accendi la motosega.</p><div class="grid2"><div class="box cosa"><h3>🎯 COSA fai</h3><p>Usare <b>Chainsaw</b> per cercare direttamente dentro i file .evtx reali, senza convertirli, e lanciare le sue regole di rilevamento.</p></div><div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p>In un incidente vero ti arrivano decine di registri da decine di macchine. Chainsaw (strumento open source di WithSecure) legge i .evtx direttamente, cerca per Event ID o per parola e, con il comando <b>hunt</b>, applica centinaia di regole (anche Sigma, che vedrai più avanti nel corso) per segnalarti da solo gli eventi sospetti.</p></div></div><div class="box come"><h3>🛠️ COME si fa</h3><div class="step"><div class="sn">1</div><div class="sb"><h4>Cerca per Event ID</h4><div class="cmd"><code>cd ~/lab/winlog/campioni</code><button class="cp" title="copia">copia</button></div><div class="cmd"><code>chainsaw search -t &#x27;Event.System.EventID: =7045&#x27; campione_B.evtx</code><button class="cp" title="copia">copia</button></div><p class="cw">tutti i 7045 (servizi installati) del campione B, con tutti i campi. <b>-t</b> = cerca con una condizione su un campo</p></div></div><div class="step"><div class="sn">2</div><div class="sb"><h4>Il registro System cancellato</h4><div class="cmd"><code>chainsaw search -t &#x27;Event.System.EventID: =104&#x27; campione_C.evtx</code><button class="cp" title="copia">copia</button></div><p class="cw">il <b>104</b> è il fratello del 1102: registro <b>System</b> cancellato. Cerca il nome di chi l'ha fatto</p></div></div><div class="step"><div class="sn">3</div><div class="sb"><h4>Caccia automatica</h4><div class="cmd"><code>chainsaw hunt campione_B.evtx campione_C.evtx -r /usr/share/chainsaw/rules/evtx</code><button class="cp" title="copia">copia</button></div><p class="cw">applica le regole di Chainsaw ai due campioni e stampa una tabella di rilevamenti. Guarda che nomi danno le regole a quello che trovano</p></div></div><div class="step"><div class="sn">4</div><div class="sb"><h4>Se Chainsaw non c'è o dà errore</h4><div class="cmd"><code>../strumenti/evtx_dump campione_B.evtx | grep ServiceName</code><button class="cp" title="copia">copia</button></div><div class="cmd"><code>../strumenti/evtx_dump campione_C.evtx | grep SubjectUserName</code><button class="cp" title="copia">copia</button></div><p class="cw">stesse risposte, con lo strumento delle missioni precedenti</p></div></div></div><div class="box trap"><h3>⚠️ Trappola</h3><p>Non lanciare Chainsaw su campione_D: è il file manomesso della missione 1. In un'indagine vera non lo useresti.</p></div><div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="R16"><label>R16 · Quanti <b>servizi</b> sono stati installati in campione_B?</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="numero"><button class="vf">Verifica</button><span class="st"></span></div></div><div class="q" data-k="R17"><label>R17 · Quale <b>utente</b> ha cancellato il registro System in campione_C?</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="nome utente"><button class="vf">Verifica</button><span class="st"></span></div></div><button class="hintbtn">💡 Indizio</button><div class="hint">R16: conta i risultati della ricerca del 7045 (o le righe ServiceName). R17: il valore di SubjectUserName nell'evento 104.</div></div><div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div></section>
+<section class="mission" id="m10" data-n="10"><div class="mh"><span class="mnum">MISSIONE 10 · BOSS FINALE</span><h2>🎫 BOSS · Il ticket di incidente</h2></div><p class="meme">Se non è nel ticket, non è successo. (Proverbio dei SOC di tutto il mondo.)</p><div class="grid2"><div class="box cosa"><h3>🎯 COSA fai</h3><p>Mettere insieme tutto quello che hai trovato in un <b>ticket</b> e farlo controllare dallo script.</p></div><div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p>Nel SOC un'analisi che non finisce in un ticket chiaro non esiste: chi viene dopo di te (il livello 2, l'incident response, il responsabile) deve capire in un minuto cosa è successo e cosa fare. Ricostruire la <b>sequenza dei fatti</b> (timeline) è la competenza centrale del corso.</p></div></div><div class="box come"><h3>🛠️ COME si fa</h3><div class="step"><div class="sn">1</div><div class="sb"><h4>Ricostruisci la storia</h4><table class='mt'><tr><th>#</th><th>Cosa</th><th>Evento</th><th>Missione</th></tr><tr><td>1</td><td>tentativi falliti da un IP esterno</td><td>4625</td><td>3</td></tr><tr><td>2</td><td>accesso riuscito in desktop remoto</td><td>4624 tipo 10 + 4672</td><td>4</td></tr><tr><td>3</td><td>comandi di ricognizione</td><td>4688</td><td>5</td></tr><tr><td>4</td><td>account creato e reso amministratore</td><td>4720 + 4732</td><td>6</td></tr><tr><td>5</td><td>servizio installato</td><td>7045</td><td>7</td></tr><tr><td>6</td><td>registro cancellato</td><td>1102</td><td>8</td></tr></table><p>Le risposte delle missioni 3-8 sono già il tuo ticket: le trovi anche nella pagina <b>Consegna</b> di questa console.</p></div></div><div class="step"><div class="sn">2</div><div class="sb"><h4>Compila il ticket</h4><div class="cmd"><code>cd ~/lab/winlog</code><button class="cp" title="copia">copia</button></div><div class="cmd"><code>cp ticket_modello.txt ticket.txt</code><button class="cp" title="copia">copia</button></div><p class="cw">lavora su una copia: il modello resta intatto</p><div class="cmd"><code>nano ticket.txt</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>nano</b> è un editor semplice: frecce per muoverti, scrivi dopo i due punti di ogni riga. Salva con <kbd>Ctrl</kbd>+<kbd>O</kbd> e <kbd>Invio</kbd>, esci con <kbd>Ctrl</kbd>+<kbd>X</kbd></p><pre class="out">ANALISTA: Mario Rossi
+IP_ATTACCANTE: 198.51.100.??
+ACCOUNT_VIOLATO: nome.cognome
+ORA_ACCESSO: HH:MM:SS
+ACCOUNT_CREATO: ...
+SERVIZIO: nome del servizio (non il file .exe)
+ORA_CANCELLAZIONE: HH:MM:SS
+AZIONE_CONSIGLIATA: una frase: cosa faresti adesso?</pre></div></div><div class="step"><div class="sn">3</div><div class="sb"><h4>Fallo controllare</h4><div class="cmd"><code>bash controlla.sh</code><button class="cp" title="copia">copia</button></div><p class="cw">la parte <b>BOSS</b> controlla riga per riga e, se è tutto giusto, stampa il <b>CODICE K10</b>. Se una riga è ✘, il suggerimento giallo ti dice in quale missione ricontrollare</p></div></div></div><div class="box trap"><h3>⚠️ Trappola</h3><p>Per l'AZIONE_CONSIGLIATA pensa come un difensore: <b>isolare</b> il server dalla rete, <b>disabilitare</b> l'account creato, <b>cambiare</b> la password dell'account violato, <b>rimuovere</b> il servizio, <b>bloccare</b> l'IP sul firewall, togliere il desktop remoto esposto su Internet. Basta una frase, ma che abbia senso.</p></div><div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="K10"><label>K10 · Il <b>CODICE K10</b> stampato da controlla.sh</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="6 caratteri"><button class="vf">Verifica</button><span class="st"></span></div></div><button class="hintbtn">💡 Indizio</button><div class="hint">Se controlla.sh dice che non trova ticket.txt, sei in un'altra cartella o non hai fatto la copia. Ogni riga ✘ ha sotto il numero della missione da ricontrollare. Gli orari vanno scritti HH:MM:SS.</div></div><div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div></section>
+<section class="mission" id="m11" data-n="11"><div class="mh"><span class="mnum">MISSIONE 11 · EXTRA</span><h2>🤔 Falso allarme?</h2></div><p class="meme">Metà del lavoro di un analista L1: capire che non è niente. L'altra metà: capire quando invece è qualcosa.</p><div class="grid2"><div class="box cosa"><h3>🎯 COSA fai</h3><p>Analizzare gli <b>altri</b> 4625, quelli dall'IP interno, e decidere se sono un attacco o un errore umano.</p></div><div class="box perche"><h3>🧠 PERCHÉ lo fai</h3><p>Se il SOC trattasse ogni 4625 come un attacco, passerebbe la giornata a inseguire colleghi distratti. Distinguere i <b>falsi positivi</b> è metà del lavoro: pochi tentativi, da una postazione interna nota, seguiti subito da un accesso riuscito, all'orario di inizio lavoro = una persona che ha sbagliato a digitare la password.</p></div></div><div class="box come"><h3>🛠️ COME si fa</h3><div class="step"><div class="sn">1</div><div class="sb"><h4>I fallimenti che non vengono dall'attaccante</h4><div class="cmd"><code>cd ~/lab/winlog/incidente</code><button class="cp" title="copia">copia</button></div><div class="cmd"><code>grep &quot;&lt;EventID&gt;4625&lt;&quot; Security.xml | grep -v &quot;$IP&quot; | grep -o -e &quot;SystemTime=&#x27;[^&#x27;]*&#x27;&quot; -e &quot;TargetUserName&#x27;&gt;[^&lt;]*&quot; -e &quot;IpAddress&#x27;&gt;[^&lt;]*&quot; -e &quot;WorkstationName&#x27;&gt;[^&lt;]*&quot;</code><button class="cp" title="copia">copia</button></div><p class="cw"><b>grep -v</b> fa il contrario di grep: tiene le righe che <b>non</b> contengono l'IP dell'attaccante</p></div></div><div class="step"><div class="sn">2</div><div class="sb"><h4>E poi?</h4><div class="cmd"><code>grep &quot;&lt;EventID&gt;4624&lt;&quot; Security.xml | grep &quot;10.10.30&quot; | grep -o -e &quot;SystemTime=&#x27;[^&#x27;]*&#x27;&quot; -e &quot;TargetUserName&#x27;&gt;[^&lt;]*&quot; -e &quot;LogonType&#x27;&gt;[0-9]*&quot;</code><button class="cp" title="copia">copia</button></div><p class="cw">pochi secondi dopo lo stesso utente entra dalla stessa postazione: ha trovato la password giusta</p></div></div></div><div class="box trap"><h3>⚠️ Trappola</h3><p>Falso positivo non vuol dire "lo ignoro": vuol dire "l'ho verificato e l'ho chiuso con una motivazione". Nel ticket di un falso positivo si scrive sempre <b>perché</b> lo è.</p></div><div class="box ans"><h3>✍️ Le tue risposte</h3><div class="q" data-k="R18"><label>R18 · Quale <b>utente interno</b> ha sbagliato la password?</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="nome.cognome"><button class="vf">Verifica</button><span class="st"></span></div></div><div class="q" data-k="R19"><label>R19 · Quante volte l'ha sbagliata?</label><div class="qi"><input type="text" spellcheck="false" autocomplete="off" placeholder="numero"><button class="vf">Verifica</button><span class="st"></span></div></div><button class="hintbtn">💡 Indizio</button><div class="hint">Conta le righe con TargetUserName nell'output del primo comando: ogni evento ne ha una.</div></div><div class="navm"><button class="prev">← precedente</button><button class="next">prossima missione →</button></div></section>
+<section class="mission" id="uova">
+    <div class="mh"><span class="mnum">BONUS</span><h2>🥚 Uova di Pasqua</h2></div>
+    <p class="meme">Gli hacker veri leggono tutto. Anche quello che non dovrebbero (nel loro laboratorio).</p>
+    <div class="box"><h3>Come funziona</h3><p>Nei file del lab sono nascoste <b>6</b> stringhe <code>EGG{...}</code>. Altre 3 uova si sbloccano facendo cose strane in questa console. Incolla qui sotto le uova trovate nei file. Indizi: leggi fino in fondo, curiosa nei cestini nascosti, guarda l\'Event ID che Windows non ha, chiediti chi ha installato un servizio molto italiano, cosa ha fatto il tirocinante, e cosa dice quel comando PowerShell in codice.</p>
+     <div class="q" data-k="egg"><label>Incolla un uovo (es. EGG{qualcosa})</label><div class="qi"><input type="text" placeholder="EGG{...}" spellcheck="false"><button class="vf">Verifica</button><span class="st"></span></div></div>
+    </div>
+    <div class="box"><h3>🔒 Le 3 uova della console</h3>
+<p>Queste non stanno nei file: si sbloccano facendo la cosa giusta <b>in questa pagina</b>. Ogni enigma ha un secondo indizio, ma prova prima a ragionarci (e a cercare su Internet).</p>
+<div class="eggh"><h4>🎮 Uovo A · Il codice delle 30 vite</h4>
+<p>Negli anni '80 un programmatore lo nascose in un videogioco perché per lui era troppo difficile da finire. Da allora è il trucco più famoso della storia dei videogiochi, e porta il nome della casa che lo pubblicò. <b>Dieci tasti: otto frecce e due lettere.</b> Questa console lo ascolta sempre.</p>
+<button class="hintbtn">💡 Secondo indizio</button><div class="hint">Cerca "codice 30 vite Contra". Le frecce si premono sulla tastiera, le due lettere in minuscolo, tutto di fila e senza errori: se sbagli un tasto si riparte da capo.</div></div>
+<div class="eggh"><h4>🕶️ Uovo B · Due porte, un solo hacker</h4>
+<p><b>Porta 1:</b> bussa sul nome in alto a sinistra tante volte quanti sono i peccati capitali. Senza fermarti.<br><b>Porta 2:</b> nel 2015 un film anni '80 finanziato dal pubblico ha creato l'hacker più potente di Internet, quello che "hackera nel tempo". Il suo nome, scritto nel posto giusto di questa console, apre la porta.</p>
+<button class="hintbtn">💡 Secondo indizio</button><div class="hint">Porta 1: meno di un secondo tra un click e l'altro, sul logo <b>SOC//ITS</b>. Porta 2: il film è <i>Kung Fury</i>; il nome è una parola sola, in inglese, da scrivere in una casella di risposta di una missione qualsiasi.</div></div>
+<div class="eggh"><h4>☠️ Uovo C · Il comando proibito</h4>
+<p>Cancella <b>tutto</b>: ricorsivamente, con la forza, partendo dalla radice dell'albero. Ogni meme su Linux ti dice di non scriverlo mai. Qui, in una casella di risposta, è innocuo. L'hai già incontrato nel lab della settimana scorsa.</p>
+<button class="hintbtn">💡 Secondo indizio</button><div class="hint">È il comando della missione 4 del lab Linux della scorsa lezione (la frase sotto il titolo), il più famoso meme su Linux. Quel comando va scritto in una casella di risposta della console.</div>
+<p class="small" style="color:var(--r);margin-top:.5rem"><b>⚠️ Mai nel terminale della VM.</b> Lì il comando è vero: con <code>sudo</code> davanti può distruggere il sistema. Si scrive solo qui.</p></div>
+</div>
+<div class="box"><h3>Le tue uova</h3><div id="egglist" class="egglist"></div></div>
+   </section>
+   <section class="mission" id="consegna">
+    <div class="mh"><span class="mnum">FINE</span><h2>📤 Consegna</h2></div>
+    <div class="box"><h3>Riepilogo</h3><div id="riep"></div></div>
+    <div class="box come"><h3>Cosa consegnare sulla FAD</h3>
+     <div class="step"><div class="sn">1</div><div class="sb"><h4>Screenshot di questa pagina</h4><p>Con il riepilogo e il codice finale visibili.</p></div></div>
+     <div class="step"><div class="sn">2</div><div class="sb"><h4>Screenshot di controlla.sh</h4><div class="cmd"><code>bash ~/lab/winlog/controlla.sh</code><button class="cp">copia</button></div><p class="cw">Con il RIEPILOGO finale visibile.</p></div></div>
+     <div class="step"><div class="sn">3</div><div class="sb"><h4>Carica i due screenshot</h4><p>Nel compito del lab L03 sulla FAD, insieme al file <code>~/lab/winlog/ticket.txt</code>.</p></div></div>
+    </div>
+    <div class="box trap"><h3>Reset</h3><p>Hai sbagliato numero di registro? <button id="reset" class="small">Cancella i progressi ed esci</button></p></div>
+   </section>
+  </main>
+ </div>
+</div>
+<div id="tour" class="hidden"><div id="spot"></div><div id="tip"><div id="tiptxt"></div><div class="tipnav"><button id="tprev">←</button><span id="tstep"></span><button id="tnext">avanti →</button><button id="tskip">salta</button></div></div></div>
+<div id="toasts"></div>
+<script>(function(){
+'use strict';
+const DATA={"ACC": ["m.rossi", "g.bianchi", "l.ferrero", "s.colombo", "a.ricci", "f.marino", "c.greco", "e.bruno", "d.gallo", "v.conti", "r.deluca", "p.mancini", "n.costa", "t.giordano", "b.rizzo", "i.lombardi", "m.moretti", "s.barbieri", "a.fontana", "l.santoro", "g.mariani", "c.rinaldi", "f.caruso", "e.ferrari", "d.galli", "v.martini", "r.leone", "s.longo", "a.gentile", "m.martinelli"], "NU": ["supporto_it", "helpdesk01", "svc_backup2", "admin_temp", "print_svc", "update_svc", "it_support", "sysadmin2", "backup_admin", "svc_update", "tech_support", "winupdate", "svc_print", "remote_help", "assistenza", "ced_admin", "svc_scan", "it_helper", "adm_supporto", "manutenzione", "svc_sync", "monitor_svc", "svc_report", "reception_it", "tecnico01", "svc_av", "ced_temp", "segreteria_it", "helpdesk_ext", "svc_mail"], "PW": ["Benvenuto2026!", "Natale2026!", "Torino#2026", "Segreteria1!", "Inverno2026$", "P4ssw0rd!26", "Supporto2026!", "Admin#1234", "Mole1889!", "Gianduja2026!", "Dicembre14!", "Server2026#", "Panettone26!", "Bicerin2026$", "Superga49!", "Lingotto2026!", "Crocetta77!", "Po2026Torino!", "Barolo2016#", "Vermouth86!", "Tajarin21!", "Agnolotti7#", "Grissino79!", "Valentino55!", "Cavour1810!", "Sabaudo61#", "Dora2026!", "Nebbiolo88!", "Fassona64!", "Bagnacauda3!"]};const SALT="SOA-L03-dic2026";const QK=[["m0", ["R1", "K0"]], ["m1", ["R2", "R3", "R4"]], ["m2", ["R5"]], ["m3", ["R6", "R7", "R8"]], ["m4", ["R9", "R10"]], ["m5", ["R11"]], ["m6", ["R12", "R13"]], ["m7", ["R14"]], ["m8", ["R15"]], ["m9", ["R16", "R17"]], ["m10", ["K10"]], ["m11", ["R18", "R19"]]];const EGGS_FILE=["scroll_fino_in_fondo", "ctrl_z_non_esiste_nei_log", "uniq_vede_tutto", "caffe_as_a_service", "il_tirocinante_lascia_tracce", "base64_non_e_cifratura"];const EGGS_CONSOLE=["konami", "hackerman", "nice_try"];
+
+/* ---------- SHA-256 (sincrono, funziona anche da file://) ---------- */
+function sha256(ascii){
+  function rr(v,a){return (v>>>a)|(v<<(32-a));}
+  const K=[],H=[];let p=0;const ip={};
+  for(let c=2;p<64;c++){ if(!ip[c]){ for(let i=0;i<313;i+=c) ip[i]=c; H[p]=(Math.pow(c,.5)*4294967296)|0; K[p++]=(Math.pow(c,1/3)*4294967296)|0; } }
+  const bytes=new TextEncoder().encode(ascii);const words=[];const bl=bytes.length*8;
+  const msg=Array.from(bytes);msg.push(0x80);while(msg.length%64!==56)msg.push(0);
+  for(let i=0;i<msg.length;i+=4)words.push((msg[i]<<24)|(msg[i+1]<<16)|(msg[i+2]<<8)|msg[i+3]);
+  words.push(Math.floor(bl/4294967296)|0);words.push(bl|0);
+  let h=H.slice(0,8);
+  for(let j=0;j<words.length;){
+    const w=words.slice(j,j+=16);const old=h.slice(0);
+    for(let i=0;i<64;i++){
+      const w15=w[i-15],w2=w[i-2];const a=h[0],e=h[4];
+      const t1=h[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&h[5])^((~e)&h[6]))+K[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      const t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&h[1])^(a&h[2])^(h[1]&h[2]));
+      h=[(t1+t2)|0].concat(h);h[4]=(h[4]+t1)|0;h.length=8;
+    }
+    for(let i=0;i<8;i++)h[i]=(h[i]+old[i])|0;
+  }
+  return h.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
+const codice=(tag,N)=>sha256(SALT+':'+tag+':'+N).slice(0,6);
+
+/* ---------- risposte attese (stesse formule di lab_win_log.sh) ---------- */
+function hms(t){const p=x=>String(x).padStart(2,'0');return p(Math.floor(t/3600))+':'+p(Math.floor(t/60)%60)+':'+p(t%60);}
+function attese(N){
+  const vit=DATA.ACC[(N*7)%30];let inte=DATA.ACC[(N*11+3)%30];if(inte===vit)inte=DATA.ACC[(N*11+4)%30];
+  const F=25+(N*7)%23, T0=2*3600+(N*53)%1800, TS=T0+3*F+4, TC=TS+301;
+  return {
+    go:'pronto', R1:codice('agente',N), K0:codice('K0',N), R2:'campione_d', R3:'ieuser', R4:'guest',
+    R5:String(F+3+N%4), R6:'198.51.100.'+(40+N*7), R7:vit, R8:String(F), R9:hms(TS), R10:'10',
+    R11:DATA.PW[(N*17)%30], R12:DATA.NU[(N*13)%30], R13:String(1100+(N*37)%800), R14:codice('exe',N)+'.exe',
+    R15:hms(TC), R16:'3', R17:'user01', K10:codice('K10',N), R18:inte, R19:String(3+N%4)
+  };
+}
+window.__attese=attese; /* per il collaudo */
+
+/* ---------- stato ---------- */
+let S={nome:'',N:0,ok:{},eggs:[],hints:0,tour:false,fails:0};
+let A={};
+const KEY=n=>'soa-l03-'+n;
+function save(){try{localStorage.setItem(KEY(S.N),JSON.stringify(S));localStorage.setItem('soa-l03-last',String(S.N));}catch(e){}}
+function load(n){try{const v=localStorage.getItem(KEY(n));if(v)return JSON.parse(v);}catch(e){}return null;}
+
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+
+/* ---------- toast ---------- */
+function toast(title,txt,cls){
+  const d=document.createElement('div');d.className='toast '+(cls||'');
+  d.innerHTML='<b>'+title+'</b>'+(txt||'');$('#toasts').appendChild(d);
+  setTimeout(()=>{d.style.opacity='0';d.style.transition='opacity .5s';setTimeout(()=>d.remove(),500)},4200);
+}
+
+/* ---------- login ---------- */
+function enter(){
+  const nome=$('#lname').value.trim(), n=parseInt($('#lnum').value,10);
+  if(!nome){toast('Chi sei?','Scrivi nome e cognome. Anche gli hacker hanno un nome (di battaglia, ma qui serve quello vero).','r');return;}
+  if(!(n>=1&&n<=30)){toast('Numero non valido','Il numero di registro va da 1 a 30.','r');return;}
+  const old=load(n);
+  S=old&&old.nome?old:{nome:nome,N:n,ok:{},eggs:[],hints:0,tour:false,fails:0};
+  S.nome=nome;S.N=n;A=attese(n);save();start();
+}
+function start(){
+  $('#login').classList.add('hidden');$('#app').classList.remove('hidden');
+  $('#agent').textContent='agente '+S.nome+' · n.'+S.N;
+  $$('.q').forEach(q=>{const k=q.dataset.k;if(S.ok[k]){const i=q.querySelector('input');i.value=S.ok[k];q.classList.add('ok');q.querySelector('.st').textContent='✔ giusto';}});
+  refresh();show('tutorial');
+  if(!S.tour)setTimeout(tourStart,500);
+}
+
+/* ---------- navigazione ---------- */
+const ORDER=['tutorial'].concat(QK.map(x=>x[0])).concat(['uova','consegna']);
+let cur='tutorial';
+function show(id){
+  cur=id;$$('.mission').forEach(m=>m.classList.toggle('show',m.id===id));
+  $$('nav li').forEach(li=>li.classList.toggle('act',li.dataset.t===id));
+  $('#main').scrollTop=0;
+  if(id==='consegna')riepilogo();
+  if(id==='uova')eggList();
+}
+$$('nav li').forEach(li=>li.onclick=()=>show(li.dataset.t));
+$$('.next').forEach(b=>b.onclick=()=>{const i=ORDER.indexOf(cur);if(i<ORDER.length-1)show(ORDER[i+1]);});
+$$('.prev').forEach(b=>b.onclick=()=>{const i=ORDER.indexOf(cur);if(i>0)show(ORDER[i-1]);});
+
+/* ---------- copia ---------- */
+function copia(txt,btn){
+  const done=()=>{btn.textContent='copiato!';btn.classList.add('ok');setTimeout(()=>{btn.textContent='copia';btn.classList.remove('ok')},1400);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,()=>fallback());}else fallback();
+  function fallback(){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');done();}catch(e){toast('Copia non riuscita','Seleziona il comando con il mouse e copialo a mano.','r');}t.remove();}
+}
+$$('.cp').forEach(b=>b.onclick=()=>copia(b.parentElement.querySelector('code').textContent,b));
+
+/* ---------- verifica ---------- */
+const WRONG=['Il firewall ti ha DROPpato. Riprova.','Errore 404: risposta non trovata.','Quasi. Come la password "password1".','Hai provato a spegnere e riaccendere? (scherzo, rileggi l\'indizio)','Negativo, agente. Ricontrolla il terminale.','Segmentation fault (core dumped). Dai, riprova.','Questa risposta ha i permessi sbagliati: ---------','Mmm. Anche ChatGPT avrebbe sbagliato: le risposte sono solo nella tua VM.'];
+const RIGHT=['Accesso consentito.','Pacchetto ACCEPTato.','Bersaglio colpito.','Hackerman sarebbe fiero.','root@soc: risposta corretta.','Nice. Molto nice.'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function norm(k,v){
+  v=v.trim().replace(/[.;,]+$/,'');
+  if(['R5','R8','R10','R16','R19'].includes(k))v=v.replace(/\D/g,'').replace(/^0+(?=\d)/,'');
+  if(k==='R13'){v=v.replace(/.*-/,'').replace(/\D/g,'');}
+  if(k==='R2'){v=v.replace(/\.evtx$/i,'');if(/^[a-d]$/i.test(v))v='campione_'+v;}
+  if(['R3','R7','R12','R17','R18'].includes(k))v=v.replace(/^.*(UserName'>|>)/i,'').replace(/^(ITS|MSEDGEWIN10|EXAMPLE|SRV-SEGRETERIA)\\/i,'').replace(/^<|<$/g,'');
+  if(k==='R6')v=v.replace(/^(IpAddress'>|ip\s*)/i,'');
+  if(k==='R9'||k==='R15'){const m=v.match(/(\d{2}:\d{2}:\d{2})/);v=m?m[1]:v;}
+  if(k==='R14'){v=v.replace(/^.*\\/,'');if(!/\.exe$/i.test(v))v=v+'.exe';}
+  return v.toLowerCase();
+}
+function speciali(v){
+  const s=v.trim().toLowerCase();
+  if(/rm\s+-rf\s+\//.test(s)){document.body.classList.add('quake');setTimeout(()=>document.body.classList.remove('quake'),1600);toast('Bel tentativo.','Questa console non ha root. E nemmeno tu, qui. 🥚','y');egg('nice_try');return true;}
+  if(s==='42'){toast('42','La risposta alla domanda fondamentale sulla vita, l\'universo e tutto quanto. Ma non a questa.','y');return true;}
+  if(s==='hackerman'){document.body.classList.toggle('hack');toast('HACKERMAN MODE','Hai trovato una modalità segreta. 🥚','g');egg('hackerman');return true;}
+  if(s==='matrix'||s==='neo'){matrix(5000);toast('Wake up, Neo...','Le uova però stanno nei file del lab. Anche in quelli nascosti.','g');return true;}
+  if(/^(ls|cd|cat|grep|pwd)(\s|$)/.test(s)){toast('Comando nel posto sbagliato','I comandi vanno nel <b>terminale</b>, qui solo le risposte. 😅','y');return true;}
+  if(s==='sudo'||s.startsWith('sudo ')){toast('sudo?','Qui non serve sudo. Questa console si fida di te (più o meno).','y');return true;}
+  return false;
+}
+function verifica(q){
+  const k=q.dataset.k,inp=q.querySelector('input'),st=q.querySelector('.st');const raw=inp.value;
+  if(!raw.trim())return;
+  if(k==='egg'){eggInput(raw);inp.value='';return;}
+  const exp=k==='demo'?'pinguino':A[k];
+  const giusta=norm(k,raw)===String(exp).toLowerCase();
+  if(!giusta&&speciali(raw))return;
+  if(giusta){
+    q.classList.remove('ko');q.classList.add('ok');st.textContent='✔ giusto';
+    if(k!=='demo'){const first=Object.keys(S.ok).length===0;S.ok[k]=raw.trim();save();refresh();
+      if(first)toast('🏅 Primo sangue','La tua prima risposta giusta. Ne mancano poche.','g');
+      else toast('✔ '+pick(RIGHT),'','g');
+      missionCheck();}
+    else toast('✔ Perfetto','Hai capito come funziona. Così per tutte le missioni.','g');
+  }else{
+    q.classList.remove('ok');void q.offsetWidth;q.classList.add('ko');st.textContent='✘ riprova';S.fails++;save();
+    if(S.fails===10)toast('🏅 Perseveranza','10 tentativi sbagliati. Il vero hacker non molla (ma legge l\'indizio).','y');
+    else toast('✘ '+pick(WRONG),'','r');
+  }
+}
+$$('.q').forEach(q=>{q.querySelector('.vf').onclick=()=>verifica(q);q.querySelector('input').addEventListener('keydown',e=>{if(e.key==='Enter')verifica(q);});});
+$$('.hintbtn').forEach(b=>b.onclick=()=>{const h=b.nextElementSibling;if(!h.classList.contains('show')){h.classList.add('show');S.hints++;save();if(S.hints===1)toast('💡 Indizio usato','Nessuna penalità. Leggere la documentazione è da professionisti.','y');}});
+
+function mdone(id){const e=QK.find(x=>x[0]===id);return e&&e[1].every(k=>S.ok[k]);}
+function missionCheck(){
+  const m=QK.find(x=>x[0]===cur);if(!m)return;
+  if(mdone(cur)){
+    const msg={m1:'Hai aperto un vero registro di Windows da Linux. E hai beccato un file manomesso.',m4:'Confermato: è entrato. Da qui in poi è un incidente, non un tentativo.',m8:'Hai trovato il buco nel registro. E sai perché per fortuna non è un buco.',m9:'Motosega accesa e spenta senza farsi male. Rispetto.',m10:'BOSS SCONFITTO. Hai ricostruito un intrusione completa da un registro di Windows: questo è il lavoro di un analista SOC.',m11:'Falso positivo chiuso con motivazione. Il tuo futuro capo turno ringrazia.'}[cur]||'Missione completata. Avanti la prossima!';
+    toast('🎯 Missione '+cur.slice(1)+' completata',msg,'g');
+    if(cur==='m10'||cur==='m8')matrix(3500);
+    if(QK.every(x=>mdone(x[0])))setTimeout(()=>toast('🪟 FINESTRA D\'ORO','Tutte le missioni completate! Vai alla Consegna.','g'),1200);
+  }
+}
+function refresh(){
+  const tot=QK.reduce((a,x)=>a+x[1].length,0),ok=QK.reduce((a,x)=>a+x[1].filter(k=>S.ok[k]).length,0);
+  const p=Math.round(ok*100/tot);$('#pbar').style.width=p+'%';$('#ptxt').textContent=p+'%';
+  $$('nav li').forEach(li=>{const t=li.dataset.t;if(QK.find(x=>x[0]===t)){const d=mdone(t);li.classList.toggle('done',d);li.querySelector('.ck').textContent=d?'✔':'○';}});
+  $('#ecount').textContent=S.eggs.length;
+}
+
+/* ---------- uova ---------- */
+const EGGTOT=EGGS_FILE.length+EGGS_CONSOLE.length;
+function egg(id){if(!S.eggs.includes(id)){S.eggs.push(id);save();refresh();toast('🥚 Uovo trovato! ('+S.eggs.length+'/'+EGGTOT+')','EGG{'+id+'}','y');if(S.eggs.length===EGGTOT)setTimeout(()=>toast('🐰 CACCIATORE DI UOVA','Le hai trovate tutte. Rispetto.','y'),800);}else toast('🥚 Già trovato','Questo uovo ce l\'hai già.','y');eggList();}
+function eggInput(raw){
+  const m=raw.trim().match(/^(?:EGG\{)?([a-z0-9_]+)\}?$/i);const id=m?m[1].toLowerCase():'';
+  if(EGGS_FILE.includes(id))egg(id);
+  else if(EGGS_CONSOLE.includes(id))toast('Furbetto','Le uova della console si trovano facendo cose, non scrivendole. 😏','r');
+  else toast('Non è un uovo','Cerca le stringhe EGG{...} nei file del lab. Anche in quelli nascosti.','r');
+}
+function eggList(){const l=$('#egglist');if(!l)return;l.innerHTML=EGGS_FILE.concat(EGGS_CONSOLE).map(e=>{const f=S.eggs.includes(e);return '<span class="egg'+(f?' f':'')+'">'+(f?'EGG{'+e+'}':'🥚 ???')+'</span>';}).join('');}
+
+/* logo cliccato 7 volte */
+let lc=0,lt=0;$('#logo').onclick=()=>{const n=Date.now();lc=(n-lt<800)?lc+1:1;lt=n;if(lc===7){lc=0;document.body.classList.toggle('hack');egg('hackerman');}};
+/* konami */
+const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let kp=0;
+document.addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;kp=(k===KON[kp])?kp+1:(k===KON[0]?1:0);if(kp===KON.length){kp=0;matrix(6000);if(S.N)egg('konami');}});
+/* pioggia matrix */
+function matrix(ms){
+  const c=$('#matrix'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;c.style.display='block';
+  const cols=Math.floor(c.width/16),y=Array(cols).fill(0);const ch='01アイウエオカキクケコサシスセソ$#{}<>/\\|';
+  const t=setInterval(()=>{x.fillStyle='rgba(0,0,0,.08)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#00ff88';x.font='15px monospace';
+    y.forEach((v,i)=>{x.fillText(ch[Math.floor(Math.random()*ch.length)],i*16,v*16);y[i]=(v*16>c.height&&Math.random()>.975)?0:v+1;});},45);
+  setTimeout(()=>{clearInterval(t);c.style.display='none';x.clearRect(0,0,c.width,c.height);},ms);
+}
+/* console del browser */
+try{console.log('%cSOC//ITS','font-size:40px;color:#ff6a00;font-weight:bold');console.log('%cHai aperto gli strumenti per sviluppatori. Curioso/a: ottimo segno.\nMa le risposte non sono qui dentro in chiaro: stanno nella tua VM. 😉','color:#00ff88;font-size:14px');}catch(e){}
+
+/* ---------- consegna ---------- */
+function riepilogo(){
+  const rows=QK.map(x=>{const m=document.getElementById(x[0]);const t=m.querySelector('h2').textContent;const n=x[1].filter(k=>S.ok[k]).length;
+    return '<tr><td>'+t+'</td><td>'+n+' / '+x[1].length+'</td><td>'+(n===x[1].length?'<span style="color:var(--g)">✔</span>':'<span style="color:var(--r)">—</span>')+'</td></tr>';}).join('');
+  const fatte=QK.filter(x=>mdone(x[0])).length;
+  const fin=codice('FINALE:'+fatte+':'+S.eggs.length,S.N);
+  $('#riep').innerHTML='<p>Agente <b>'+S.nome+'</b> · registro n. <b>'+S.N+'</b> · '+new Date().toLocaleString('it-IT')+'</p>'+
+   '<table class="rt"><tr><th>Missione</th><th>Risposte</th><th></th></tr>'+rows+'</table>'+
+   '<p style="margin-top:.6rem">Missioni completate: <b>'+fatte+' / '+QK.length+'</b> · Uova: <b>'+S.eggs.length+' / '+EGGTOT+'</b> · Indizi usati: '+S.hints+'</p>'+
+   '<div class="final">CODICE FINALE: SOA-L03-'+S.N+'-'+fin.toUpperCase()+'</div>';
+}
+$('#reset').onclick=()=>{if(confirm('Sicuro? Cancello i progressi salvati in questo browser per il numero '+S.N+'.')){try{localStorage.removeItem(KEY(S.N));localStorage.removeItem('soa-l03-last');}catch(e){}location.reload();}};
+
+/* ---------- tour guidato ---------- */
+const TOUR=[
+ {s:null,h:'Benvenuto/a al SOC Lab',t:'Questa console ti guida passo passo dentro un incidente: un attaccante è entrato nel server della segreteria e tu hai i suoi registri di Windows. Facciamo un giro di un minuto: ti mostro dove sono le cose.'},
+ {s:'#sidebar',h:'Le missioni',t:'Qui ci sono le missioni, dalla 0 alla 11. Falle in ordine: ognuna usa quello che hai trovato prima. La 9 e la 11 sono extra. Quando completi una missione compare la ✔ verde.'},
+ {s:'#m1 .grid2',go:'m1',h:'Cosa e perché',t:'Ogni missione inizia così: <b>COSA</b> devi fare e <b>PERCHÉ</b> un professionista della sicurezza lo fa davvero. Non saltarli: sono la parte che resta.'},
+ {s:'#m1 .come',go:'m1',h:'Come si fa',t:'I passi numerati ti dicono esattamente cosa scrivere nel terminale. Ogni comando ha sotto la spiegazione di cosa fa.'},
+ {s:'#m1 .cmd',go:'m1',h:'Il tasto copia',t:'<b>copia</b> mette il comando negli appunti. Nel terminale si incolla con <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>. Consiglio da hacker: ogni tanto scrivili a mano, si imparano prima.'},
+ {s:'#m1 .trap',go:'m1',h:'Le trappole',t:'Gli errori tipici, così li eviti. Chi li legge risparmia tempo (e figuracce).'},
+ {s:'#m1 .ans',go:'m1',h:'Le risposte',t:'Qui scrivi quello che trovi nella tua VM e premi <b>Verifica</b>. Verde = giusto. Le risposte sono diverse per ogni studente: copiare non serve.'},
+ {s:'#m1 .hintbtn',go:'m1',h:'Indizio',t:'Bloccato? Premi qui. Nessuna penalità.'},
+ {s:'header .prog',h:'Avanzamento',t:'La barra mostra quante risposte hai trovato.'},
+ {s:'#eggsTop',h:'Uova di Pasqua 🥚',t:'Nel lab e in questa console sono nascoste delle uova. Alcune si trovano leggendo i file, altre... facendo cose strane qui. Gli hacker sono curiosi.'},
+ {s:'nav li[data-t="consegna"]',h:'La consegna',t:'Alla fine vai qui: c\'è il riepilogo con il codice finale da fotografare e caricare sulla FAD.'},
+ {s:null,go:'tutorial',h:'Tutto chiaro?',t:'Ora prova i controlli nella pagina "Come funziona la console" (copia un comando, scrivi pinguino) e poi inizia dalla <b>missione 0</b>. Puoi rifare questo tour con il tasto <b>?</b> in alto.'}
+];
+let ti=0;
+function tourStart(){ti=0;$('#tour').classList.remove('hidden');tourShow();}
+function tourEnd(){$('#tour').classList.add('hidden');S.tour=true;save();show('tutorial');}
+function tourShow(){
+  const st=TOUR[ti];if(st.go)show(st.go);
+  $('#tiptxt').innerHTML='<h4>'+st.h+'</h4><p>'+st.t+'</p>';$('#tstep').textContent=(ti+1)+' / '+TOUR.length;
+  $('#tnext').textContent=ti===TOUR.length-1?'iniziamo ▶':'avanti →';$('#tprev').style.visibility=ti?'visible':'hidden';
+  const spot=$('#spot'),tip=$('#tip');
+  setTimeout(()=>{
+    const el=st.s?document.querySelector(st.s):null;
+    if(el){el.scrollIntoView({block:'center'});
+      setTimeout(()=>{const r=el.getBoundingClientRect();const pad=6;
+        spot.style.display='block';spot.style.left=(r.left-pad)+'px';spot.style.top=(r.top-pad)+'px';spot.style.width=(r.width+2*pad)+'px';spot.style.height=(r.height+2*pad)+'px';
+        const tw=Math.min(380,innerWidth*.9);let x=r.right+16,y=r.top;
+        if(x+tw>innerWidth-10){x=Math.max(10,Math.min(r.left,innerWidth-tw-10));y=r.bottom+14;}
+        if(y+200>innerHeight)y=Math.max(10,r.top-210);
+        tip.style.left=x+'px';tip.style.top=y+'px';},250);
+    }else{spot.style.display='block';spot.style.left=(innerWidth/2)+'px';spot.style.top=(innerHeight/2)+'px';spot.style.width='0px';spot.style.height='0px';
+      tip.style.left=Math.max(10,innerWidth/2-190)+'px';tip.style.top=Math.max(10,innerHeight/2-110)+'px';}
+  },60);
+}
+$('#tnext').onclick=()=>{if(ti<TOUR.length-1){ti++;tourShow();}else tourEnd();};
+$('#tprev').onclick=()=>{if(ti>0){ti--;tourShow();}};
+$('#tskip').onclick=tourEnd;
+$('#tourbtn').onclick=tourStart;$('#tour2').onclick=tourStart;
+
+/* ---------- avvio ---------- */
+$('#lgo').onclick=enter;$('#lnum').addEventListener('keydown',e=>{if(e.key==='Enter')enter();});
+try{const last=localStorage.getItem('soa-l03-last');if(last){const st=load(last);if(st&&st.nome){S=st;A=attese(S.N);start();}}}catch(e){}
+})();
+</script>
+</body></html>
